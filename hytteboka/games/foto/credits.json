@@ -1,0 +1,500 @@
+{
+"ggb": [
+{
+"f": "ggb-1.jpg",
+"w": 1024,
+"h": 634,
+"a": "David Ohmer",
+"u": "https://www.flickr.com/photos/the-o/1566517334",
+"t": "San Francisco - Golden Gate Bridge from Crissy Field"
+},
+{
+"f": "ggb-2.jpg",
+"w": 1024,
+"h": 576,
+"a": "David Jones",
+"u": "https://www.flickr.com/photos/davidcjones/8297299954",
+"t": "Crissy Field, San Francisco"
+}
+],
+"painted": [
+{
+"f": "painted-1.jpg",
+"w": 1024,
+"h": 768,
+"a": "jondoeforty1",
+"u": "https://www.flickr.com/photos/jondoeforty1/2658769791",
+"t": "San Francisco July 2008 Painted Ladies"
+},
+{
+"f": "painted-2.jpg",
+"w": 1024,
+"h": 683,
+"a": "Kārlis Dambrāns",
+"u": "https://www.flickr.com/photos/janitors/15608866188",
+"t": "San Francisco Painted Ladies"
+}
+],
+"lombard": [
+{
+"f": "lombard-1.jpg",
+"w": 1024,
+"h": 683,
+"a": "Alvin Trusty",
+"u": "https://www.flickr.com/photos/proftrusty/399702989",
+"t": "Lombard Street"
+},
+{
+"f": "lombard-2.jpg",
+"w": 1024,
+"h": 779,
+"a": "Jumilla",
+"u": "https://www.flickr.com/photos/jumilla/8668813706",
+"t": "Lombard street"
+}
+],
+"pier39": [
+{
+"f": "pier39-1.jpg",
+"w": 1024,
+"h": 683,
+"a": "Kārlis Dambrāns",
+"u": "https://www.flickr.com/photos/janitors/15608124059",
+"t": "San Francisco Pier 39 sea lions"
+},
+{
+"f": "pier39-2.jpg",
+"w": 1024,
+"h": 680,
+"a": "Douglas Neiner",
+"u": "https://www.flickr.com/photos/dougneiner/5650542820",
+"t": "Sea Lions at Pier 39"
+}
+],
+"ferry": [
+{
+"f": "ferry-1.jpg",
+"w": 1024,
+"h": 683,
+"a": "Ingrid Taylar",
+"u": "https://www.flickr.com/photos/taylar/2355722130",
+"t": "Ferry Building"
+},
+{
+"f": "ferry-2.jpg",
+"w": 1024,
+"h": 678,
+"a": "Phil Parker",
+"u": "https://www.flickr.com/photos/bigtored/16480956960",
+"t": "Ferry Building and plaza light"
+}
+],
+"coit": [
+{
+"f": "coit-1.jpg",
+"w": 1024,
+"h": 768,
+"a": "Eric Heath",
+"u": "https://www.flickr.com/photos/p200eric/432090987",
+"t": "Coit Tower with crane, San Francisco, CA"
+},
+{
+"f": "coit-2.jpg",
+"w": 1024,
+"h": 687,
+"a": "David Ohmer",
+"u": "https://www.flickr.com/photos/the-o/971229659",
+"t": "Coit Tower from Lombard Street"
+}
+],
+"pofa": [
+{
+"f": "pofa-1.jpg",
+"w": 1024,
+"h": 768,
+"a": "Travis Wise",
+"u": "https://www.flickr.com/photos/photographingtravis/15254348721",
+"t": "Palace of Fine Arts"
+},
+{
+"f": "pofa-2.jpg",
+"w": 1024,
+"h": 683,
+"a": "Thank you for visiting my page",
+"u": "https://www.flickr.com/photos/davebloggs007/14875819251",
+"t": "The Palace of fine arts San Francisco August 2014"
+}
+],
+"twinpeaks": [
+{
+"f": "twinpeaks-1.jpg",
+"w": 1024,
+"h": 683,
+"a": "Tony Webster",
+"u": "https://www.flickr.com/photos/diversey/6959150108",
+"t": "San Francisco Skyline — Twin Peaks"
+},
+{
+"f": "twinpeaks-2.jpg",
+"w": 1024,
+"h": 768,
+"a": "Craig Howell",
+"u": "https://www.flickr.com/photos/seat850/3645565121",
+"t": "Leaving Twin Peaks"
+}
+],
+"chinatown": [
+{
+"f": "chinatown-1.jpg",
+"w": 1024,
+"h": 768,
+"a": "Roman Boed",
+"u": "https://www.flickr.com/photos/romanboed/9599509929",
+"t": "San Francisco Chinatown"
+},
+{
+"f": "chinatown-2.jpg",
+"w": 1024,
+"h": 682,
+"a": "Andreas Ivarsson",
+"u": "https://www.flickr.com/photos/andreasivarsson/6077193385",
+"t": "Chinatown i San Francisco"
+}
+],
+"stanford": [
+{
+"f": "stanford-1.jpg",
+"w": 1024,
+"h": 723,
+"a": "Hugo Pardo Kuklinski",
+"u": "https://www.flickr.com/photos/18016623@N00/3713699420/",
+"t": "Stanford Memorial Church"
+},
+{
+"f": "stanford-2.jpg",
+"w": 1024,
+"h": 683,
+"a": "Allie_Caulfield",
+"u": "https://www.flickr.com/photos/wm_archiv/6633150521",
+"t": "2011-12-17 Palo Alto, Stanford University 030 Memorial Church"
+}
+],
+"berkeley": [
+{
+"f": "berkeley-1.jpg",
+"w": 680,
+"h": 1024,
+"a": "Alejandro Mallea",
+"u": "https://www.flickr.com/photos/janoma/4754739955",
+"t": "Sather Tower"
+},
+{
+"f": "berkeley-2.jpg",
+"w": 680,
+"h": 1024,
+"a": "John Morgan",
+"u": "https://www.flickr.com/photos/aidanmorgan/3409022424",
+"t": "Campanile in HDR"
+}
+],
+"teagarden": [
+{
+"f": "teagarden-1.jpg",
+"w": 1024,
+"h": 683,
+"a": "Cliff",
+"u": "https://www.flickr.com/photos/nostri-imago/7152963359/",
+"t": "Japanese Tea Garden"
+},
+{
+"f": "teagarden-2.jpg",
+"w": 683,
+"h": 1024,
+"a": "Cliff",
+"u": "https://www.flickr.com/photos/nostri-imago/7152992283",
+"t": "Japanese Tea Garden"
+}
+],
+"oracle": [
+{
+"f": "oracle-1.jpg",
+"w": 1024,
+"h": 768,
+"a": "Richard Eriksson",
+"u": "https://www.flickr.com/photos/sillygwailo/4545274792",
+"t": "AT&T Park on a bright spring day"
+},
+{
+"f": "oracle-2.jpg",
+"w": 1024,
+"h": 768,
+"a": "Steve Ganz",
+"u": "https://www.flickr.com/photos/steveganz/2552206118",
+"t": "AT&T Park"
+}
+],
+"houseboats": [
+{
+"f": "houseboats-1.jpg",
+"w": 1024,
+"h": 671,
+"a": "Allie_Caulfield",
+"u": "https://www.flickr.com/photos/wm_archiv/7260531762",
+"t": "2012-05-13 San Francisco 077 Sausalito, Main Dock"
+},
+{
+"f": "houseboats-2.jpg",
+"w": 1024,
+"h": 683,
+"a": "Allie_Caulfield",
+"u": "https://www.flickr.com/photos/wm_archiv/7260327468",
+"t": "2012-05-13 San Francisco 018 Sausalito, Issaquah Dock"
+}
+],
+"muir": [
+{
+"f": "muir-1.jpg",
+"w": 1024,
+"h": 683,
+"a": "Thank you for visiting my page",
+"u": "https://www.flickr.com/photos/davebloggs007/14878149864",
+"t": "A trip to Muir woods San francisco Aug 2014"
+},
+{
+"f": "muir-2.jpg",
+"w": 1024,
+"h": 683,
+"a": "Thank you for visiting my page",
+"u": "https://www.flickr.com/photos/davebloggs007/14693931190",
+"t": "A trip to Muir woods San francisco Aug 2014 , not quite sure what happened to the focus on this shot but it makes an interesting effect on the eyes."
+}
+],
+"mavericks": [
+{
+"f": "mavericks-1.jpg",
+"w": 1024,
+"h": 680,
+"a": "Don DeBold",
+"u": "https://www.flickr.com/photos/ddebold/8156776347",
+"t": "Boats at Pillar Point"
+}
+],
+"lakemerritt": [
+{
+"f": "lakemerritt-1.jpg",
+"w": 1024,
+"h": 768,
+"a": "Sharon Hahn Darlin",
+"u": "https://www.flickr.com/photos/sharonhahndarlin/20200508619",
+"t": "Lake Merritt, Oakland, California"
+},
+{
+"f": "lakemerritt-2.jpg",
+"w": 1024,
+"h": 768,
+"a": "Daniel Ramirez",
+"u": "https://www.flickr.com/photos/danramarch/2917062075",
+"t": "Seagulls on Lake Merritt Pier"
+}
+],
+"dolores": [
+{
+"f": "dolores-1.jpg",
+"w": 1024,
+"h": 765,
+"a": "jdeeringdavis",
+"u": "https://www.flickr.com/photos/hayesandjenn/5419446753",
+"t": "Dolores Park"
+},
+{
+"f": "dolores-2.jpg",
+"w": 1024,
+"h": 768,
+"a": "Steven Damron",
+"u": "https://www.flickr.com/photos/sadsnaps/5651574887",
+"t": "dolores park, san francisco"
+}
+],
+"bonita": [
+{
+"f": "bonita-1.jpg",
+"w": 1024,
+"h": 768,
+"a": "Don DeBold",
+"u": "https://www.flickr.com/photos/ddebold/7293379298",
+"t": "Point Bonita Lighthouse"
+},
+{
+"f": "bonita-2.jpg",
+"w": 1024,
+"h": 686,
+"a": "Ed Bierman",
+"u": "https://www.flickr.com/photos/edbierman/4754086400",
+"t": "Point Bonita Lighthouse, Marin Headlands, California"
+}
+],
+"treasure": [
+{
+"f": "treasure-1.jpg",
+"w": 1024,
+"h": 683,
+"a": "Allie_Caulfield",
+"u": "https://www.flickr.com/photos/wm_archiv/7306327338/",
+"t": "2012-05-19 San Francisco 131 Treasure Island"
+},
+{
+"f": "treasure-2.jpg",
+"w": 1024,
+"h": 578,
+"a": "Tom Hilton",
+"u": "https://www.flickr.com/photos/tomhilton/8521901295",
+"t": "Treasure Island 01"
+}
+],
+"lands": [
+{
+"f": "lands-1.jpg",
+"w": 1024,
+"h": 768,
+"a": "Bill Ward",
+"u": "https://www.flickr.com/photos/billward/2139528310",
+"t": "Sutro Baths 2"
+},
+{
+"f": "lands-2.jpg",
+"w": 1024,
+"h": 768,
+"a": "4johnny5",
+"u": "https://www.flickr.com/photos/johnny4ever5/476385722",
+"t": "sutro baths - 5"
+}
+],
+"alcatraz": [
+{
+"f": "alcatraz-1.jpg",
+"w": 1024,
+"h": 669,
+"a": "David Ohmer",
+"u": "https://www.flickr.com/photos/the-o/1028299038",
+"t": "San Francisco - Alcatraz & Sailboat from Municipal Pier"
+},
+{
+"f": "alcatraz-2.jpg",
+"w": 1024,
+"h": 388,
+"a": "Lisa Williams",
+"u": "https://www.flickr.com/photos/pixellou/4115934175/",
+"t": "Alcatraz"
+}
+],
+"battery": [
+{
+"f": "battery-1.jpg",
+"w": 1024,
+"h": 731,
+"a": "Nan Palmero",
+"u": "https://www.flickr.com/photos/nanpalmero/14228772042",
+"t": "Battery Spencer"
+}
+],
+"oceanbeach": [
+{
+"f": "oceanbeach-1.jpg",
+"w": 1024,
+"h": 768,
+"a": "Timothy Vollmer",
+"u": "https://www.flickr.com/photos/sixteenmilesofstring/727497385",
+"t": "beach at Golden Gate Park"
+}
+],
+"conservatory": [
+{
+"f": "conservatory-1.jpg",
+"w": 1024,
+"h": 576,
+"a": "A National Acrobat",
+"u": "https://www.flickr.com/photos/xctmx/16754323138",
+"t": "Conservatory of Flowers."
+},
+{
+"f": "conservatory-2.jpg",
+"w": 1024,
+"h": 1024,
+"a": "Arnold Gatilao",
+"u": "https://www.flickr.com/photos/arndog/15088436002",
+"t": "Found a great parking spot in front of the Conservatory of Flowers where I could decompress after #SavorFilipino. Well, that and to charge up the phone before the after party."
+}
+],
+"grace": [
+{
+"f": "grace-1.jpg",
+"w": 658,
+"h": 1024,
+"a": "Pargon",
+"u": "https://www.flickr.com/photos/pargon/2466387157",
+"t": "Grace Cathedral"
+},
+{
+"f": "grace-2.jpg",
+"w": 1024,
+"h": 651,
+"a": "Billy Gast",
+"u": "https://www.flickr.com/photos/bg3photo/4820433536",
+"t": "Grace Cathedral"
+}
+],
+"haight": [
+{
+"f": "haight-1.jpg",
+"w": 768,
+"h": 1024,
+"a": "Jeremy Keith",
+"u": "https://www.flickr.com/photos/adactio/1685229588",
+"t": "Haight and Cole"
+},
+{
+"f": "haight-2.jpg",
+"w": 768,
+"h": 1024,
+"a": "jphilipg",
+"u": "https://www.flickr.com/photos/15708236@N07/15757238383",
+"t": "Haight-Ashbury Houses"
+}
+],
+"baker": [
+{
+"f": "baker-1.jpg",
+"w": 1024,
+"h": 681,
+"a": "Damian Gadal",
+"u": "https://www.flickr.com/photos/23024164@N06/3286318826",
+"t": "Baker Beach"
+},
+{
+"f": "baker-2.jpg",
+"w": 1024,
+"h": 680,
+"a": "Don DeBold",
+"u": "https://www.flickr.com/photos/ddebold/6706595271",
+"t": "View from parking lot at Baker Beach"
+}
+],
+"fortpoint": [
+{
+"f": "fortpoint-1.jpg",
+"w": 1024,
+"h": 681,
+"a": "Joe Giordano",
+"u": "https://www.flickr.com/photos/28744394@N08/4128965935",
+"t": "Fort Point & Freighter"
+},
+{
+"f": "fortpoint-2.jpg",
+"w": 1024,
+"h": 684,
+"a": "Kārlis Dambrāns",
+"u": "https://www.flickr.com/photos/janitors/15794260465",
+"t": "Fort point"
+}
+]
+}

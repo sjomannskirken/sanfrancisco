@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-UycIACe8BQfjDmGrcXVsPcpAeHkE2+/fHrB/NNFEtq0='; connect-src 'self' data: blob: https://iyewfbashmquuerbcods.supabase.co; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; ">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vaffelkiosken</title>
+<link rel="stylesheet" href="felles.css">
+<style>
+body{background:linear-gradient(#9fcbe8 0 40%,#8a6a44 40%)}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.el{position:absolute;cursor:pointer;transform:translate(-50%,-50%)}
+.el svg{display:block;overflow:visible}
+.el.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translate(calc(-50% - 7px),-50%)}40%,80%{transform:translate(calc(-50% + 7px),-50%)}}
+.el.pop{animation:popin .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes popin{from{transform:translate(-50%,-50%) scale(.85)}}
+.el.lock{opacity:.35;filter:grayscale(1);pointer-events:none}
+.el .tag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:rgba(0,46,90,.85);color:#fff;font-size:15px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;pointer-events:none}
+.plate.sel svg .rim{stroke:#f15d57;stroke-width:5}
+.cust{position:absolute;transform:translateX(-50%);transition:left .9s cubic-bezier(.3,.8,.3,1),opacity .5s;pointer-events:none}
+.cust .bub{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:#fff;border-radius:16px;padding:8px 10px 10px;box-shadow:0 8px 20px -8px rgba(0,0,0,.35);display:flex;gap:6px;align-items:center;margin-bottom:4px}
+.cust .bub:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+.cust .it{position:relative}
+.cust .it.done{opacity:.3}
+.cust .it.done:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#3f8f5a;font-weight:900;font-size:26px;opacity:1}
+.cust .pat{position:absolute;left:12%;right:12%;bottom:-5px;height:6px;border-radius:9px;background:rgba(0,0,0,.1);overflow:hidden}
+.cust .pat i{display:block;height:100%;background:#5fae5a;border-radius:9px}
+.coin{position:absolute;white-space:nowrap;font-weight:800;color:#b8934a;font-size:26px;pointer-events:none;animation:coinup 1s ease-out forwards;text-shadow:0 2px 0 #fff}
+@keyframes coinup{to{transform:translateY(-70px);opacity:0}}
+.smoke{position:absolute;width:30px;height:30px;border-radius:50%;background:rgba(80,80,80,.35);pointer-events:none;animation:smoke 1.4s ease-out forwards}
+@keyframes smoke{to{transform:translateY(-90px) scale(2.4);opacity:0}}
+.kicker{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.stars{font-size:2.2rem;color:#c9c3b6;letter-spacing:4px}
+.stars b{color:var(--gold)}
+.howto{text-align:left;margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:.92rem;color:var(--ink2)}
+.howto b{color:var(--navy)}
+.new{display:inline-block;background:rgba(241,93,87,.12);color:var(--coral);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem;margin-top:6px}
+.hud .pill{white-space:nowrap}
+@media (max-width:520px){.hud{gap:6px}.hud .pill{font-size:.8rem;padding:6px 10px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <pattern id="wg" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="none"/><path d="M0 0H7M0 0V7" stroke="rgba(90,50,20,.35)" stroke-width="1.6"/></pattern>
+</defs></svg>
+<div id="stage"></div>
+<div class="hud">
+  <span class="pill" id="hDay">Dag 1</span>
+  <span class="pill" id="hTime">80 s</span>
+  <span class="grow"></span>
+  <span class="pill" id="hCoin">0 / 40</span>
+</div>
+
+<div class="sheet" id="start"><div class="card">
+  <div class="kicker">Sjømannskirkens spill</div>
+  <h2>Vaffelkiosken</h2>
+  <p>Det er vaffeldag i Sjømannskirken! Stek norske hjertevafler og server gjestene før de går lei av å vente.</p>
+  <ul class="howto">
+    <li><b>Trykk på vaffeljernet</b> for å helle i røre. Ta ut vaffelen når den er gyllen, ikke svart!</li>
+    <li><b>Trykk på pålegget</b> for å legge det på den valgte vaffelen. Trykk på vaffelen for å servere.</li>
+    <li><b>Server mens den er varm!</b> Blir vaffelen kald på tallerkenen, kastes den og du mister mynter.</li>
+  </ul>
+  <div class="row"><button class="btn" id="go">Åpne kiosken</button><button class="btn ghost" id="seeTop">Toppliste</button></div>
+  <div id="topStart"></div>
+</div></div>
+
+<div class="sheet" id="day" hidden><div class="card">
+  <div class="kicker" id="dKick">Dag 1 er ferdig</div>
+  <h2 id="dHead">Godt jobbet!</h2>
+  <div class="stars" id="dStars"></div>
+  <p id="dTxt"></p>
+  <div id="dNew"></div>
+  <div id="dTop"></div>
+  <div class="row"><button class="btn" id="dGo">Neste dag</button><button class="btn ghost" id="dQuit">Tilbake til boka</button></div>
+</div></div>
+
+<script src="felles.js"></script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const stage=$("#stage");
+HB.addTr({
+ "Vaffelkiosken":"The Waffle Stand","VAFFELKIOSKEN":"THE WAFFLE STAND","Stenger …":"Closing …","Åpne kiosken":"Open the stand",
+ "Det er vaffeldag i Sjømannskirken! Stek norske hjertevafler og server gjestene før de går lei av å vente.":"It's waffle day at the Seamen's Church! Bake Norwegian heart-shaped waffles and serve the guests before they get tired of waiting.",
+ "Trykk på vaffeljernet":"Tap the waffle iron","for å helle i røre. Ta ut vaffelen når den er gyllen, ikke svart!":"to pour in batter. Take the waffle out when it's golden, not black!",
+ "Trykk på pålegget":"Tap a topping","for å legge det på den valgte vaffelen. Trykk på vaffelen for å servere.":"to put it on the selected waffle. Tap the waffle to serve it.",
+ "Server mens den er varm!":"Serve it warm!","Blir vaffelen kald på tallerkenen, kastes den og du mister mynter.":"If a waffle goes cold on the plate, it's thrown away and you lose coins.","Kald!":"Cold!",
+ "Røre":"Batter","Kast":"Bin","Brunost":"Brown cheese","Syltetøy":"Jam","Rømme":"Sour cream","Sukker":"Sugar","Kaffe":"Coffee","Kakao":"Cocoa","KAFFE":"COFFEE","KAKAO":"COCOA","Klar!":"Ready!",
+ "Neste dag":"Next day","Godt jobbet!":"Well done!","Kjempebra!":"Great job!","Fantastisk!":"Fantastic!","Kiosken stenger for i dag":"The stand is closing for today","Alle fem dagene klart!":"All five days done!"
+},[[/^Dag (\d) av 5$/,"Day $1 of 5"],[/^Dag (\d) er ferdig$/,"Day $1 is done"],[/^Start dag (\d)$/,"Start day $1"],[/^([−\d]+) \/ (\d+) mynter$/,"$1 / $2 coins"],[/^\+(\d+) · (\d+) på rad$/,"+$1 · $2 in a row"]]);
+const rnd=(a,b)=>a+Math.random()*(b-a),pickA=a=>a[(Math.random()*a.length)|0];
+/* ---------- tegninger ---------- */
+const HEART="M0 -4 C-13 -15 -25 -29 -14 -43 C-6 -51 0 -46 0 -39 C0 -46 6 -51 14 -43 C25 -29 13 -15 0 -4Z";
+const WCOL={raw:"#f3dfa2",gold:"#d9a14a",burnt:"#4a2f1c"};
+function waffle(state,tops=[],r=1){const c=WCOL[state];let s=`<g transform="scale(${r})"><circle r="14" fill="${c}"/>`;for(let i=0;i<5;i++)s+=`<g transform="rotate(${i*72})"><path d="${HEART}" fill="${c}"/><path d="${HEART}" fill="url(#wg)" opacity="${state==="raw"?.3:1}"/></g>`;
+  if(tops.includes("brunost"))s+=`<g fill="#b5651d" stroke="#8c4a12" stroke-width="1"><rect x="-26" y="-14" width="44" height="9" rx="2" transform="rotate(-18)"/><rect x="-20" y="2" width="44" height="9" rx="2" transform="rotate(12)"/><rect x="-14" y="-30" width="34" height="8" rx="2" transform="rotate(6)"/></g>`;
+  if(tops.includes("syltetoy"))s+=`<path d="M-14 -6 C-22 -22 2 -30 12 -18 C24 -6 14 12 0 10 C-12 10 -8 2 -14 -6Z" fill="#c0362c"/><circle cx="-4" cy="-12" r="3" fill="#e46a5e"/>`;
+  if(tops.includes("romme"))s+=`<path d="M6 0 C2 -14 22 -20 28 -8 C34 4 24 14 14 12 C6 10 10 6 6 0Z" fill="#fffdf6" stroke="#e8e2d2" stroke-width="1.2"/>`;
+  if(tops.includes("sukker"))for(let i=0;i<26;i++){const a=i*2.4,d=8+((i*37)%30);s+=`<rect x="${(Math.cos(a)*d).toFixed(1)}" y="${(Math.sin(a)*d).toFixed(1)}" width="2.6" height="2.6" fill="#fff"/>`;}
+  return s+"</g>";}
+const svgw=(w,h,inner,vb)=>`<svg width="${w}" height="${h}" viewBox="${vb||`${-w/2} ${-h/2} ${w} ${h}`}">${inner}</svg>`;
+const TOPS={brunost:{n:"Brunost",jar:"#b5651d",lid:"#7a4416"},syltetoy:{n:"Syltetøy",jar:"#c0362c",lid:"#f2b134"},romme:{n:"Rømme",jar:"#fffdf6",lid:"#4a89dc"},sukker:{n:"Sukker",jar:"#f4f1ea",lid:"#9aa3ad"}};
+const DR={kaffe:{n:"Kaffe",c:"#5a3a22",m:"#c0362c"},kakao:{n:"Kakao",c:"#8a5a3a",m:"#2c5f84"}};
+function jar(k){const t=TOPS[k];let inside="";if(k==="brunost")inside=`<rect x="-30" y="-8" width="60" height="34" rx="4" fill="#b5651d"/><rect x="-30" y="-8" width="60" height="6" fill="#c97a2e"/>`;else inside=`<rect x="-28" y="-20" width="56" height="54" rx="12" fill="${t.jar}" stroke="${k==="romme"||k==="sukker"?"#ddd5c4":"none"}" stroke-width="2"/><rect x="-31" y="-32" width="62" height="14" rx="5" fill="${t.lid}"/>${k==="sukker"?`<g fill="#ddd">${[...Array(10)].map((_,i)=>`<circle cx="${-18+(i%5)*9}" cy="${4+((i/5)|0)*12}" r="2"/>`).join("")}</g>`:""}<rect x="-18" y="-6" width="36" height="18" rx="3" fill="#fff" opacity=".85"/>`;
+  return svgw(96,96,`<ellipse cx="0" cy="38" rx="36" ry="6" fill="#000" opacity=".12"/>${k==="brunost"?`<rect x="-36" y="24" width="72" height="10" rx="4" fill="#d8c3a0"/>`:""}${inside}`);}
+function cup(d,full=true){const D=DR[d];return `<path d="M-18 -16 L18 -16 L14 18 Q0 24 -14 18Z" fill="#fff" stroke="#ddd5c4" stroke-width="2"/><path d="M18 -8 Q30 -6 26 6 Q22 12 15 10" stroke="#ddd5c4" stroke-width="4" fill="none"/>${full?`<ellipse cx="0" cy="-14" rx="16" ry="4" fill="${D.c}"/>${d==="kakao"?`<ellipse cx="-4" cy="-17" rx="8" ry="4" fill="#fff"/>`:""}`:""}`;}
+function machine(d,brew,ready){const D=DR[d];return svgw(120,150,`<ellipse cx="0" cy="66" rx="50" ry="8" fill="#000" opacity=".15"/><rect x="-44" y="-70" width="88" height="40" rx="10" fill="${D.m}"/><rect x="-44" y="-34" width="18" height="96" rx="6" fill="${D.m}"/><rect x="-46" y="56" width="92" height="10" rx="4" fill="#3b3b3b"/><rect x="-12" y="-32" width="24" height="12" rx="3" fill="#3b3b3b"/><circle cx="26" cy="-52" r="6" fill="${brew?"#7ee08a":"#fff"}" opacity=".9"/><text x="-4" y="-44" font-size="13" font-weight="800" fill="#fff" text-anchor="middle" font-family="Inter">${D.n.toUpperCase()}</text>${brew?`<rect x="-2" y="-20" width="4" height="40" fill="${D.c}"/>`:""}<g transform="translate(4 38)">${(brew||ready)?cup(d,ready):""}</g>`);}
+function iron(w){let inner=`<ellipse cx="0" cy="58" rx="70" ry="10" fill="#000" opacity=".15"/><rect x="-14" y="-86" width="28" height="30" rx="8" fill="#3b3b3b"/><circle r="66" fill="#4b4f55"/><circle r="60" fill="#2f3237"/>`;
+  if(w){const st=w.t<COOK[0]?"raw":w.t<COOK[1]?"gold":"burnt";inner+=waffle(st,[],1.12);const p=Math.min(1,w.t/COOK[1]),col=st==="raw"?"#f2b134":st==="gold"?"#5fae5a":"#c0362c";inner+=`<circle r="72" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="7"/><circle r="72" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="${(p*452).toFixed(1)} 452" transform="rotate(-90)" stroke-linecap="round"/>`;if(st==="gold")inner+=`<text y="-80" text-anchor="middle" font-size="18" font-weight="800" fill="#3f8f5a" font-family="Inter">Klar!</text>`;}
+  else inner+=`<g opacity=".25">${[0,1,2,3,4].map(i=>`<path transform="rotate(${i*72})" d="${HEART}" fill="none" stroke="#aaa" stroke-width="2"/>`).join("")}</g>`;
+  return svgw(170,190,inner);}
+function plate(p){return svgw(150,110,`<ellipse cx="0" cy="22" rx="66" ry="24" fill="#000" opacity=".1"/><ellipse class="rim" cx="0" cy="14" rx="64" ry="26" fill="#fff" stroke="#e8e2d2" stroke-width="3"/><ellipse cx="0" cy="14" rx="46" ry="17" fill="#f6f2ea"/>${p?`<g transform="translate(0 6) scale(1 .62)">${waffle("gold",p.tops,.82)}</g>`:""}`);}
+function bowl(){return svgw(130,100,`<ellipse cx="0" cy="38" rx="54" ry="8" fill="#000" opacity=".12"/><path d="M-52 -6 Q-48 36 0 36 Q48 36 52 -6Z" fill="#4a89dc"/><ellipse cx="0" cy="-6" rx="52" ry="14" fill="#f3dfa2"/><path d="M22 -20 L50 -56" stroke="#9aa3ad" stroke-width="6" stroke-linecap="round"/><ellipse cx="18" cy="-14" rx="12" ry="6" fill="#9aa3ad"/>`);}
+function trash(){return svgw(90,100,`<ellipse cx="0" cy="40" rx="30" ry="6" fill="#000" opacity=".12"/><path d="M-26 -22 L26 -22 L20 38 L-20 38Z" fill="#6b7280"/><rect x="-32" y="-34" width="64" height="12" rx="4" fill="#4b5563"/><rect x="-8" y="-42" width="16" height="8" rx="3" fill="#4b5563"/><path d="M-10 -10 V28 M0 -10 V28 M10 -10 V28" stroke="#9aa3ad" stroke-width="3"/>`);}
+/* gjester */
+const SK=["#f1d2b6","#e8c4a0","#c69a72","#8d5e3c"],HAIR=["#3b2a20","#8a5a2e","#e3c27a","#1f1f1f","#b0b0b0","#c0562c"],SHIRT=["#2c5f84","#c0362c","#5f8a3a","#7a4e8a","#f2b134","#e07a5f","#002e5a","#3fb0ac"];
+function person(o,mood){const m=mood>.55?`<path d="M-10 14 Q0 24 10 14" stroke="#3b2a20" stroke-width="3" fill="none" stroke-linecap="round"/>`:mood>.25?`<line x1="-9" y1="17" x2="9" y2="17" stroke="#3b2a20" stroke-width="3" stroke-linecap="round"/>`:`<path d="M-10 20 Q0 10 10 20" stroke="#3b2a20" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const hat=o.hat==="sailor"?`<path d="M-30 -30 Q0 -58 30 -30 L26 -22 L-26 -22Z" fill="#fff"/><rect x="-28" y="-28" width="56" height="8" fill="#002e5a"/>`:o.hat==="santa"?`<path d="M-30 -24 Q-6 -84 30 -60 Q16 -40 30 -24Z" fill="#c0362c"/><rect x="-32" y="-30" width="64" height="12" rx="6" fill="#fff"/><circle cx="32" cy="-62" r="8" fill="#fff"/>`:o.hat==="beanie"?`<path d="M-30 -20 Q-30 -56 0 -56 Q30 -56 30 -20Z" fill="${o.hc}"/><rect x="-31" y="-24" width="62" height="10" rx="5" fill="#fff" opacity=".7"/><circle cy="-58" r="8" fill="#fff"/>`:`<path d="M-30 -10 Q-34 -50 0 -50 Q34 -50 30 -10 Q24 -32 0 -34 Q-24 -32 -30 -10Z" fill="${o.hair}"/>${o.long?`<path d="M-30 -14 Q-38 24 -26 40 L-20 0Z M30 -14 Q38 24 26 40 L20 0Z" fill="${o.hair}"/>`:""}`;
+  return `<svg width="150" height="230" viewBox="-75 -110 150 230"><path d="M-46 120 Q-50 40 -30 36 L30 36 Q50 40 46 120Z" fill="${o.shirt}"/>${o.priest?`<rect x="-10" y="36" width="20" height="10" fill="#fff"/>`:`<path d="M-12 36 L0 52 L12 36Z" fill="#fff" opacity=".8"/>`}<rect x="-10" y="18" width="20" height="22" fill="${o.skin}"/><circle r="34" fill="${o.skin}"/><circle cx="-11" cy="-2" r="4" fill="#3b2a20"/><circle cx="11" cy="-2" r="4" fill="#3b2a20"/><circle cx="-20" cy="10" r="6" fill="#f08a8a" opacity=".35"/><circle cx="20" cy="10" r="6" fill="#f08a8a" opacity=".35"/>${m}${hat}</svg>`;}
+/* ---------- oppsett (bredt og høyt) ---------- */
+const LAY={wide:{W:1200,H:700,cust:[[230,330],[470,330],[710,330],[950,330]],irons:[[140,520],[320,520],[500,520]],bowl:[320,640],plates:[[700,450],[860,450],[1020,450]],tops:[[690,610],[790,610],[890,610],[990,610]],mach:[[1120,450],[1120,600]],trash:[60,640],counter:360},
+ tall:{W:600,H:1150,cust:[[105,370],[300,370],[495,370]],irons:[[110,690],[300,690],[490,690]],bowl:[300,1060],plates:[[110,505],[300,505],[490,505]],tops:[[65,885],[170,885],[275,885],[380,885]],mach:[[525,880],[470,1040]],trash:[80,1060],counter:400}};
+let L,mode="";
+function background(){const l=L;const c=l.counter;let s=`<svg width="${l.W}" height="${l.H}" style="position:absolute;left:0;top:0">`;
+  s+=`<defs><linearGradient id="bsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc2e4"/><stop offset="1" stop-color="#f6e9d6"/></linearGradient></defs><rect width="${l.W}" height="${c}" fill="url(#bsk)"/>`;
+  s+=`<path d="M0 ${c-90} Q${l.W*.3} ${c-140} ${l.W*.6} ${c-100} T${l.W} ${c-110} V${c} H0Z" fill="#9db08a"/><rect y="${c-70}" width="${l.W}" height="70" fill="#5d97bd"/>`;
+  const bx=l.W*.55,bw=l.W*.4;s+=`<g opacity=".8"><rect x="${bx+bw*.2-5}" y="${c-210}" width="10" height="150" fill="#c0362c"/><rect x="${bx+bw*.8-5}" y="${c-210}" width="10" height="150" fill="#c0362c"/><path d="M${bx-40} ${c-72} Q${bx+bw*.1} ${c-100} ${bx+bw*.2} ${c-208} Q${bx+bw*.5} ${c-90} ${bx+bw*.8} ${c-208} Q${bx+bw*.9} ${c-100} ${bx+bw+40} ${c-72}" stroke="#c0362c" stroke-width="3" fill="none"/><rect x="${bx-50}" y="${c-78}" width="${bw+100}" height="7" fill="#c0362c"/></g>`;
+  /* markise */for(let x=0;x<l.W;x+=60)s+=`<path d="M${x} 0 H${x+60} V40 Q${x+30} 62 ${x} 40Z" fill="${(x/60)%2?"#fff":"#f15d57"}"/>`;
+  s+=`<rect y="${c}" width="${l.W}" height="34" fill="#c19a6b"/><rect y="${c+34}" width="${l.W}" height="10" fill="#7a5a3c"/><rect y="${c+44}" width="${l.W}" height="${l.H-c-44}" fill="#e9dfcd"/>`;
+  s+=`<text x="${l.W/2}" y="${c+26}" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="26" font-weight="700" fill="#5a3a22" letter-spacing="2">VAFFELKIOSKEN</text><g transform="translate(${l.W/2-112} ${c+17}) scale(.17)">${waffle("gold")}</g><g transform="translate(${l.W/2+112} ${c+17}) scale(.17)">${waffle("gold")}</g>`;
+  for(let x=0;x<l.W;x+=80)s+=`<rect x="${x}" y="${c+44}" width="2" height="${l.H-c-44}" fill="#d8ccb6"/>`;
+  return s+"</svg>";}
+/* ---------- tilstand ---------- */
+const COOK=[4.2,8.6];
+const DAYS=[{goal:40,every:[7,9],pat:[30,36],n:2,tops:["brunost","syltetoy","romme"],drinks:["kaffe"]},{goal:70,every:[6,8],pat:[28,33],n:3,tops:["brunost","syltetoy","romme","sukker"],drinks:["kaffe"]},{goal:100,every:[5.5,7.5],pat:[26,31],n:3,tops:["brunost","syltetoy","romme","sukker"],drinks:["kaffe","kakao"]},{goal:130,every:[5,6.5],pat:[24,29],n:3,tops:["brunost","syltetoy","romme","sukker"],drinks:["kaffe","kakao"]},{goal:165,every:[4.5,6],pat:[22,27],n:3,tops:["brunost","syltetoy","romme","sukker"],drinks:["kaffe","kakao"]}];
+const DAYLEN=80;
+const KALD=[16,15,14,13,12],STRAFF=[3,4,5,5,6];
+const coldTxt=(el,n)=>{const r=el.getBoundingClientRect(),d=document.createElement("div");d.textContent=HB.t("Kald!")+" −"+n;d.style.cssText=`position:fixed;left:${r.left+r.width/2}px;top:${r.top}px;transform:translate(-50%,-50%);font:800 20px Inter,sans-serif;color:#1d62a8;text-shadow:0 1px 0 #fff,0 0 8px #fff;pointer-events:none;z-index:9;transition:transform 1.3s ease-out,opacity 1.3s`;document.body.appendChild(d);requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform="translate(-50%,-240%)";d.style.opacity="0";}));setTimeout(()=>d.remove(),1400);};
+const S={day:0,coins:0,total:0,t:0,irons:[null,null,null],plates:[null,null,null],sel:-1,mach:[{b:0,r:false},{b:0,r:false}],cust:[],next:2,run:false,served:0,lost:0};
+const E={};/* DOM-elementer */
+function mk(cls,x,y,html,on){const d=document.createElement("div");d.className="el "+cls;d.style.left=x+"px";d.style.top=y+"px";d.innerHTML=html;if(on)d.addEventListener("pointerdown",e=>{e.preventDefault();HB.audio();on(e);});stage.appendChild(d);return d;}
+function layout(){const w=innerWidth,h=innerHeight;const want=w/h>1.05?"wide":"tall";if(want!==mode){mode=want;L=LAY[mode];buildStage();}
+  const s=Math.min(w/L.W,h/L.H);stage.style.width=L.W+"px";stage.style.height=L.H+"px";stage.style.transform=`translate(${(w-L.W*s)/2}px,${(h-L.H*s)/2}px) scale(${s})`;}
+function buildStage(){stage.innerHTML=background();const D=DAYS[S.day]||DAYS[0];
+  E.irons=L.irons.map((p,i)=>mk("iron",p[0],p[1],iron(S.irons[i]),()=>tapIron(i)));
+  E.bowl=mk("bowl",L.bowl[0],L.bowl[1],bowl()+`<span class="tag">Røre</span>`,()=>{const i=S.irons.findIndex((w,k)=>!w&&k<D.n);if(i>=0)tapIron(i);else shake(E.bowl);});
+  E.plates=L.plates.map((p,i)=>mk("plate",p[0],p[1],plate(S.plates[i]),()=>tapPlate(i)));
+  E.tops=Object.keys(TOPS).map((k,i)=>{const d=mk("top",L.tops[i][0],L.tops[i][1],jar(k)+`<span class="tag">${TOPS[k].n}</span>`,()=>tapTop(k,d));d.dataset.k=k;return d;});
+  E.mach=["kaffe","kakao"].map((k,i)=>mk("mach",L.mach[i][0],L.mach[i][1],machine(k,S.mach[i].b>0,S.mach[i].r),()=>tapMach(i)));
+  E.trash=mk("trash",L.trash[0],L.trash[1],trash()+`<span class="tag">Kast</span>`,tapTrash);
+  E.custLayer=document.createElement("div");stage.appendChild(E.custLayer);S.cust.forEach(c=>drawCust(c,true));lockUI();drawPlates();}
+function lockUI(){const D=DAYS[S.day]||DAYS[0];E.irons.forEach((e,i)=>e.classList.toggle("lock",i>=D.n));E.tops.forEach(e=>e.classList.toggle("lock",!D.tops.includes(e.dataset.k)));E.mach.forEach((e,i)=>e.classList.toggle("lock",!D.drinks.includes(["kaffe","kakao"][i])));}
+const shake=el=>{el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");HB.tone(180,.12,"square",.05);};
+const pop=el=>{el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");};
+function coinFx(x,y,txt){const d=document.createElement("div");d.className="coin";d.style.left=(x-20)+"px";d.style.top=(y-80)+"px";d.textContent=txt;stage.appendChild(d);setTimeout(()=>d.remove(),1000);}
+function smokeFx(x,y){for(let i=0;i<5;i++){const d=document.createElement("div");d.className="smoke";d.style.left=(x-15+rnd(-30,30))+"px";d.style.top=(y-20)+"px";d.style.animationDelay=(i*.12)+"s";stage.appendChild(d);setTimeout(()=>d.remove(),2000);}}
+/* ---------- handlinger ---------- */
+function tapIron(i){const w=S.irons[i];if(!S.run)return;
+  if(!w){S.irons[i]={t:0,ding:false};HB.noise(.5,.06,0,1500);E.irons[i].innerHTML=iron(S.irons[i]);pop(E.irons[i]);return;}
+  if(w.t<COOK[0]){shake(E.irons[i]);return;}
+  if(w.t>=COOK[1]){S.irons[i]=null;smokeFx(L.irons[i][0],L.irons[i][1]);HB.sfx.bad();E.irons[i].innerHTML=iron(null);return;}
+  const p=S.plates.findIndex(x=>!x);if(p<0){shake(E.irons[i]);return;}
+  S.irons[i]=null;S.plates[p]={tops:[],alder:0};if(S.sel<0||!S.plates[S.sel])S.sel=p;E.irons[i].innerHTML=iron(null);HB.sfx.pop();drawPlates();pop(E.plates[p]);}
+function drawPlates(){E.plates.forEach((e,i)=>{e.innerHTML=plate(S.plates[i]);e.classList.toggle("sel",i===S.sel&&!!S.plates[i]);});}
+function tapTop(k,el){if(!S.run)return;const p=S.plates[S.sel];if(!p){shake(el);return;}if(p.tops.includes(k)){shake(el);return;}p.tops.push(k);HB.tone(620+Object.keys(TOPS).indexOf(k)*80,.08,"triangle",.1);drawPlates();pop(E.plates[S.sel]);}
+const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+function tapPlate(i){if(!S.run)return;const p=S.plates[i];if(!p)return;
+  for(const c of S.cust){if(c.leaving)continue;const it=c.items.find(x=>!x.done&&x.w&&same(x.tops,p.tops));if(it){it.done=true;S.plates[i]=null;E.plates[i].style.filter="";if(S.sel===i){const n=S.plates.findIndex(x=>x);S.sel=n;}drawPlates();HB.sfx.good();itemServed(c);return;}}
+  if(S.sel!==i){S.sel=i;drawPlates();HB.sfx.click();}else shake(E.plates[i]);}
+function tapTrash(){if(!S.run)return;const p=S.plates[S.sel];if(!p){shake(E.trash);return;}E.plates[S.sel].style.filter="";S.plates[S.sel]=null;S.sel=S.plates.findIndex(x=>x);drawPlates();HB.noise(.2,.08,0,800);pop(E.trash);}
+function tapMach(i){if(!S.run)return;const m=S.mach[i],d=["kaffe","kakao"][i];
+  if(m.r){for(const c of S.cust){if(c.leaving)continue;const it=c.items.find(x=>!x.done&&x.d===d);if(it){it.done=true;m.r=false;E.mach[i].innerHTML=machine(d,false,false);HB.sfx.good();itemServed(c);return;}}shake(E.mach[i]);return;}
+  if(m.b>0){shake(E.mach[i]);return;}m.b=1.6;E.mach[i].innerHTML=machine(d,true,false);HB.noise(1.2,.04,0,2500);}
+/* ---------- gjester ---------- */
+const TOPCOMBOS=[[],["brunost"],["syltetoy"],["syltetoy","romme"],["sukker"],["brunost","syltetoy"],["romme"]];
+function newCust(){const D=DAYS[S.day];const free=L.cust.map((_,i)=>i).filter(i=>!S.cust.some(c=>c.spot===i));if(!free.length)return;
+  const spot=pickA(free);const items=[];const nW=S.day>=2&&Math.random()<.3?2:1;const combos=TOPCOMBOS.filter(c=>c.every(t=>D.tops.includes(t)));
+  for(let k=0;k<nW;k++)items.push({w:true,tops:pickA(combos).slice()});if(D.drinks.length&&Math.random()<.4)items.push({d:pickA(D.drinks)});
+  const look={skin:pickA(SK),hair:pickA(HAIR),shirt:pickA(SHIRT),long:Math.random()<.35,hat:pickA(["","","","sailor","santa","beanie"]),hc:pickA(SHIRT),priest:Math.random()<.08};if(look.priest){look.shirt="#1f2a3d";look.hat="";}
+  const pat=rnd(D.pat[0],D.pat[1])+items.length*4;const c={spot,items,pat,max:pat,look,leaving:false,el:null};S.cust.push(c);drawCust(c);HB.tone(1320,.1,"sine",.08);HB.tone(990,.14,"sine",.08,.1);}
+function itemHTML(it){if(it.w)return `<div class="it ${it.done?"done":""}">${svgw(66,56,`<g transform="scale(1 .78)">${waffle("gold",it.tops,.56)}</g>`)}</div>`;return `<div class="it ${it.done?"done":""}">${svgw(48,56,`<g transform="scale(1.1)">${cup(it.d)}</g>`)}</div>`;}
+function drawCust(c,instant){const[x,y]=L.cust[c.spot];if(!c.el){c.el=document.createElement("div");c.el.className="cust";c.el.style.top=(y-230+36)+"px";c.el.style.left=(instant?x:(x<L.W/2?-120:L.W+120))+"px";E.custLayer.appendChild(c.el);if(!instant)requestAnimationFrame(()=>requestAnimationFrame(()=>c.el.style.left=x+"px"));}
+  if(!E.custLayer.contains(c.el))E.custLayer.appendChild(c.el);c.el.style.top=(y-230+36)+"px";if(!c.leaving)c.el.style.left=x+"px";
+  c.el.innerHTML=`<div class="bub">${c.items.map(itemHTML).join("")}<div class="pat"><i style="width:${(c.pat/c.max*100).toFixed(0)}%;background:${c.pat/c.max>.5?"#5fae5a":c.pat/c.max>.25?"#f2b134":"#c0362c"}"></i></div></div>${person(c.look,c.leaving==="happy"?1:c.pat/c.max)}`;}
+function itemServed(c){if(c.items.every(x=>x.done)){const base=c.items.reduce((a,x)=>a+(x.w?5+x.tops.length:3),0),tip=Math.round(5*c.pat/c.max);S.streak=(S.streak||0)+1;const bonus=Math.min(5,S.streak-1),g=base+tip+bonus;S.coins+=g;S.served++;const[x,y]=L.cust[c.spot];coinFx(x,y,bonus?`+${g} · ${S.streak} på rad`:`+${g}`);if(bonus)HB.tone(1568+bonus*120,.12,"triangle",.08,.12);HB.sfx.coin();leave(c,"happy");hud();}else drawCust(c);}
+function leave(c,how){c.leaving=how;drawCust(c);const[x]=L.cust[c.spot];c.el.style.left=(x<L.W/2?-140:L.W+140)+"px";c.el.style.opacity="0";setTimeout(()=>{c.el.remove();S.cust=S.cust.filter(k=>k!==c);},900);if(how==="angry"){S.lost++;S.streak=0;HB.sfx.bad();}}
+/* ---------- løkke ---------- */
+let last=0,acc=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(!S.run||document.hidden)return;S.t+=dt;acc+=dt;const D=DAYS[S.day];
+  S.irons.forEach((w,i)=>{if(!w)return;const before=w.t;w.t+=dt;if(before<COOK[0]&&w.t>=COOK[0]){HB.tone(1047,.12,"sine",.12);HB.tone(1319,.16,"sine",.12,.1);}if(before<COOK[1]&&w.t>=COOK[1])HB.noise(.4,.08,0,400);});
+  S.mach.forEach((m,i)=>{if(m.b>0){m.b-=dt;if(m.b<=0){m.b=0;m.r=true;E.mach[i].innerHTML=machine(["kaffe","kakao"][i],false,true);HB.tone(880,.08,"triangle",.1);}}});
+  S.plates.forEach((p,i)=>{if(!p)return;p.alder+=dt;const K=KALD[S.day];E.plates[i].style.filter=p.alder>K*.65?`saturate(${(1-.8*Math.min(1,(p.alder/K-.65)/.35)).toFixed(2)}) brightness(${(1-.12*Math.min(1,(p.alder/K-.65)/.35)).toFixed(2)})`:"";if(p.alder>K){S.plates[i]=null;S.coins-=STRAFF[S.day];S.kalde++;S.streak=0;if(S.sel===i)S.sel=S.plates.findIndex(x=>x);E.plates[i].style.filter="";drawPlates();pop(E.trash);coldTxt(E.plates[i],STRAFF[S.day]);HB.tone(330,.12,"sine",.12);HB.tone(220,.2,"sine",.12,.1);HB.noise(.2,.08,.1,800);}});
+  if(S.t<DAYLEN-6&&S.t>=S.next){newCust();S.next=S.t+rnd(D.every[0],D.every[1]);}
+  S.cust.forEach(c=>{if(c.leaving)return;c.pat-=dt;if(c.pat<=0)leave(c,"angry");});
+  if(acc>.2){acc=0;S.irons.forEach((w,i)=>{if(w)E.irons[i].innerHTML=iron(w);});S.cust.forEach(c=>{if(!c.leaving)drawCust(c);});hud();}
+  if(S.t>=DAYLEN&&!S.cust.some(c=>!c.leaving)||S.t>=DAYLEN+25)endDay();}
+const hud=()=>{const D=DAYS[S.day]||DAYS[0];$("#hDay").textContent=`Dag ${S.day+1} av 5`;$("#hTime").textContent=S.t<DAYLEN?`${Math.ceil(DAYLEN-S.t)} s`:"Stenger …";$("#hCoin").textContent=`${S.coins<0?"−"+(-S.coins):S.coins} / ${D.goal} mynter`;};
+function startDay(){const D=DAYS[S.day];Object.assign(S,{coins:0,t:0,irons:[null,null,null],plates:[null,null,null],sel:-1,mach:[{b:0,r:false},{b:0,r:false}],next:1.2,run:true,served:0,lost:0,kalde:0,streak:0});S.cust.forEach(c=>c.el&&c.el.remove());S.cust=[];buildStage();hud();$("#day").hidden=true;$("#start").hidden=true;HB.audio();HB.sfx.great();}
+function endDay(){S.run=false;const D=DAYS[S.day];const ok=S.coins>=D.goal;S.total+=S.coins;const st=S.coins>=D.goal*1.5?3:S.coins>=D.goal*1.2?2:ok?1:0;
+  $("#dKick").textContent=`Dag ${S.day+1} er ferdig`;$("#dStars").innerHTML=[0,1,2].map(i=>i<st?"<b>★</b>":"★").join("");
+  $("#dTxt").innerHTML=HB.EN?`You earned <b>${S.coins}</b> coins (the goal was ${D.goal}). ${S.served} happy guests${S.lost?`, ${S.lost} gave up waiting`:""}.`:`Du tjente <b>${S.coins}</b> mynter (målet var ${D.goal}). ${S.served} fornøyde gjester${S.lost?`, ${S.lost} gikk lei`:""}.`;$("#dTop").innerHTML="";$("#dNew").innerHTML="";
+  const last=S.day>=DAYS.length-1;
+  if(!ok||last){$("#dHead").textContent=ok?"Alle fem dagene klart!":"Kiosken stenger for i dag";$("#dTxt").innerHTML+=HB.EN?`<br>In total <b>${S.total}</b> coins.`:`<br>Til sammen <b>${S.total}</b> mynter.`;$("#dGo").textContent="Spill igjen";$("#dGo").onclick=()=>{S.day=0;S.total=0;startDay();};HB.showTop("vafler",Math.max(0,S.total),$("#dTop"));(ok?HB.sfx.great:HB.sfx.bad)();}
+  else{$("#dHead").textContent=st===3?"Fantastisk!":st===2?"Kjempebra!":"Godt jobbet!";const N=DAYS[S.day+1],P=DAYS[S.day];const news=[];if(N.n>P.n)news.push(HB.EN?"one more waffle iron":"et vaffeljern til");N.tops.filter(t=>!P.tops.includes(t)).forEach(t=>news.push(HB.t(TOPS[t].n).toLowerCase()));N.drinks.filter(t=>!P.drinks.includes(t)).forEach(t=>news.push(HB.t(DR[t].n).toLowerCase()));
+    if(news.length)$("#dNew").innerHTML=`<span class="new">${HB.EN?"New tomorrow":"Nytt i morgen"}: ${news.join(HB.EN?" and ":" og ")}</span>`;$("#dGo").textContent=`Start dag ${S.day+2}`;$("#dGo").onclick=()=>{S.day++;startDay();};HB.sfx.great();}
+  $("#day").hidden=false;}
+$("#go").onclick=()=>{S.day=0;S.total=0;startDay();};$("#dQuit").onclick=()=>HB.close();$("#seeTop").onclick=()=>HB.showTop("vafler",null,$("#topStart"));
+addEventListener("resize",layout);layout();hud();requestAnimationFrame(loop);
+window.__vf={S,tapIron,tapPlate,tapTop:k=>tapTop(k,E.tops[0]),tapMach,endDay,newCust};
+</script>
+</body>
+</html>

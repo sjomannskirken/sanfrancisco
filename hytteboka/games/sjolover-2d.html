@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eKpJTsZFBbODZYK4jqOzl/IoSeOoU6FmgqtlIfNQhkY='; connect-src 'self' data: blob: https://iyewfbashmquuerbcods.supabase.co; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; ">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sjøløveorkesteret</title>
+<link rel="stylesheet" href="felles.css">
+<style>
+body{background:#a9d1ec}
+#sc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.lion{cursor:pointer}
+.hopg,.brg,.headg,.eye,.ball,.baton{transform-box:fill-box}
+.brg{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes breathe{50%{transform:scale(1.02,.98)}}
+.hopg{transform-origin:50% 100%}
+.lion.sing .hopg{animation:hop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes hop{0%{transform:scale(1.08,.9)}30%{transform:translateY(-26px) scale(.95,1.07)}65%{transform:translateY(0) scale(1.05,.95)}100%{transform:none}}
+.headg{transform-origin:50% 90%;transition:transform .25s}
+.lion.sing .headg{transform:rotate(-12deg) translateY(-4px)}
+.lion.look .headg{transform:rotate(8deg)}
+.mouth{opacity:0;transition:opacity .08s}
+.lion.sing .mouth{opacity:1}
+.lion.sing .smile{opacity:0}
+.eye{transform-origin:50% 50%;transition:transform .08s}
+.lion.blink .eye{transform:scaleY(.12)}
+.pad{transition:fill-opacity .2s}
+.lion.sing .pad,.lion.next .pad{fill-opacity:1}
+.lion.next .ring{opacity:1;animation:ring 1s ease-out infinite}
+.ring{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes ring{from{transform:scale(.8);opacity:1}to{transform:scale(1.5);opacity:0}}
+.lion.next .arrow{opacity:1}
+.arrow{opacity:0;animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-12px)}}
+.note{animation:floatup 1.3s ease-out forwards;pointer-events:none}
+@keyframes floatup{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),-170px) scale(1.25)}}
+.conf{animation:conf 1.8s cubic-bezier(.2,.7,.4,1) forwards;pointer-events:none}
+@keyframes conf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.ball{transform-origin:50% 50%;cursor:pointer}
+.ball.boing{animation:boing .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes boing{30%{transform:translateY(-40px) rotate(40deg)}100%{transform:none}}
+.baton{transform-origin:0% 100%}
+.conducting .baton{animation:wave var(--beat,.55s) ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-35deg)}to{transform:rotate(25deg)}}
+.wv{animation:wv 3.4s ease-in-out infinite alternate}
+@keyframes wv{to{transform:translateX(26px)}}
+.cl{animation:drift 70s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(120px)}}
+
+.bar{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:10px 12px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;background:linear-gradient(transparent,rgba(0,30,60,.35));overflow-x:auto;scrollbar-width:none}
+.bar::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;border-radius:999px;padding:11px 16px;font-weight:700;font-size:.95rem;background:rgba(255,255,255,.92);color:var(--navy);box-shadow:0 6px 16px -6px rgba(0,0,0,.35);display:flex;align-items:center;gap:7px;white-space:nowrap}
+.chip .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.chip.hot{background:var(--coral);color:#fff}
+.chip.gold{background:var(--gold);color:#fff}
+.lbl{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#fff;font-weight:800;flex:none;opacity:.9;padding:0 4px}
+.prog{position:absolute;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;background:rgba(251,248,241,.95);border-radius:999px;padding:8px 10px 8px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px -8px rgba(0,0,0,.35);font-weight:700;color:var(--navy);max-width:calc(100% - 24px)}
+.prog[hidden]{display:none}
+#pName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hud .pill{white-space:nowrap}
+@media (max-width:520px){.hud .pill{font-size:.8rem;padding:6px 11px}.prog .pb{width:70px}}
+.prog .pb{width:110px;height:8px;border-radius:9px;background:rgba(0,46,90,.12);overflow:hidden}
+.prog .pb i{display:block;height:100%;width:0;background:var(--coral);transition:width .2s}
+.prog button{border:0;border-radius:999px;background:var(--navy);color:#fff;font-weight:700;padding:7px 12px}
+.hello{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:4;background:rgba(251,248,241,.95);border-radius:22px;padding:16px 22px;text-align:center;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);pointer-events:none;transition:opacity .5s,transform .5s;max-width:calc(100% - 40px)}
+.hello h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:2rem;color:var(--navy);margin:0 0 4px}
+.hello p{margin:0;color:var(--ink2)}
+.tekst{position:absolute;left:50%;top:126px;transform:translateX(-50%);z-index:4;width:max-content;max-width:calc(100% - 24px);background:rgba(7,26,50,.66);color:#fff;border-radius:20px;padding:10px 20px;text-align:center;pointer-events:none}
+.tekst[hidden]{display:none}.tekst p{margin:0;font-weight:700;font-size:1.25rem;line-height:1.3}.tekst #tNest{font-size:.95rem;opacity:.72;font-weight:600}.tekst .s{color:#ffd97a}.tekst .n{color:#ffb52e}
+.hello.off{opacity:0;transform:translate(-50%,-60%)}
+.big{font-size:2.6rem;font-weight:800;color:var(--navy);margin:.1em 0}
+.kicker{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.choice{display:grid;gap:10px;margin-top:14px}
+.choice .btn{width:100%;font-size:1.05rem;padding:15px}
+</style>
+</head>
+<body>
+<svg id="sc" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="hud"><span class="pill hide-s">Sjøløveorkesteret</span><span class="grow"></span><button class="pill" id="txt" style="border:0">Tekst: på</button></div>
+<div class="hello" id="hello"><h2>Hei, hei!</h2><p>Trykk på sjøløvene, så synger de.</p></div>
+<div class="prog" id="prog" hidden><span id="pName">Sang</span><span class="pb"><i id="pBar"></i></span><button id="stop">Stopp</button></div>
+<div class="tekst" id="tekst" hidden><p id="tNaa"></p><p id="tNest"></p></div>
+<div class="bar" id="bar"></div>
+
+<div class="sheet" id="pick" hidden><div class="card">
+  <div class="kicker">Sang</div>
+  <h2 id="kName">Fader Jakob</h2>
+  <div class="choice"><button class="btn" id="kListen">Sjøløvene synger</button><button class="btn navy" id="kPlay">Jeg spiller selv</button><button class="btn ghost" id="kNo">Avbryt</button></div>
+</div></div>
+
+<div class="sheet" id="mem" hidden><div class="card">
+  <div class="kicker">Huskeleken</div>
+  <h2 id="mHead">Husk melodien!</h2>
+  <p id="mTxt">Sjøløvene synger noen toner. Trykk på dem i samme rekkefølge. Hver runde blir én tone lengre.</p>
+  <div class="big" id="mScore" hidden></div>
+  <div id="mTop"></div>
+  <div class="choice"><button class="btn" id="mGo">Start</button><button class="btn ghost" id="mNo">Tilbake</button></div>
+</div></div>
+
+<script src="felles.js"></script>
+<script>
+"use strict";
+let P={on:false,timers:[]},F={on:false,song:null,k:0};
+const $=s=>document.querySelector(s);const NS="http://www.w3.org/2000/svg";
+const svg=$("#sc");
+HB.addTr({
+ "Sjøløveorkesteret":"The Sea Lion Orchestra","Hei, hei!":"Hi there!","Trykk på sjøløvene, så synger de.":"Tap the sea lions to make them sing.",
+ "Stopp":"Stop","Sang":"Song","Sjøløvene synger":"The sea lions sing","Jeg spiller selv":"I'll play it myself","Avbryt":"Cancel","Huskeleken":"Memory game","Husk melodien!":"Remember the tune!",
+ "Tekst: på":"Lyrics: on","Tekst: av":"Lyrics: off","Vis teksten, så du kan synge med":"Show the lyrics so you can sing along",
+ "Sjøløvene synger noen toner. Trykk på dem i samme rekkefølge. Hver runde blir én tone lengre.":"The sea lions sing a few notes. Tap them in the same order. Each round gets one note longer.",
+ "Når du spiller selv, lyser sjøløva du skal trykke på.":"When you play it yourself, tap the sea lion that glows.",
+ "Norsk":"Norwegian","Engelsk":"English",
+ "Ja, vi elsker":"Ja, vi elsker (Norway's anthem)","Deilig er jorden":"Beautiful Savior","Glade jul":"Silent Night","Ingen er så trygg i fare":"Children of the Heavenly Father","Kirken den er et gammelt hus":"Built on the Rock","Jeg er så glad hver julekveld":"I Am So Glad Each Christmas Eve","O store Gud":"O store Gud (How Great Thou Art)","Blott en dag":"Day by Day","Eternal Father (sjømannssalmen)":"Eternal Father (the sailors' hymn)","Hilsen fra San Francisco":"Greetings from San Francisco","Fader Jakob":"Frère Jacques","Lisa gikk til skolen":"Lightly Row","Blinke, blinke, lille stjerne":"Twinkle, Twinkle, Little Star","Bjelleklang":"Jingle Bells","Ode til gleden":"Ode to Joy","Lille Petter Edderkopp":"Itsy Bitsy Spider","Hjulene på bussen":"The Wheels on the Bus","Ro, ro, ro din båt":"Row, Row, Row Your Boat","Morgenstemning (Grieg)":"Morning Mood (Grieg)",
+ "Bravo!":"Bravo!","Bravo! Du spilte hele sangen!":"Bravo! You played the whole song!","Sjøløvene klapper med luffene!":"The sea lions are clapping their flippers!",
+ "Oi, den var vrien!":"Oops, that was a tricky one!","Toppliste i huskeleken":"Memory game leaderboard"
+},[[/^Huskeleken · runde (\d+)$/,"Memory game · round $1"],[/^Du husket (\d+) toner?!$/,(m,n)=>`You remembered ${n} note${n==="1"?"":"s"}!`]]);
+HB.addTr({},[[/^Sjøløve (\d)$/,"Sea lion $1"]]);
+/* ---------- toner og sanger (bare gamle, fritt brukbare melodier) ---------- */
+const NAMES=["g","a","b","C","D","E","F","G","A"];
+/* Bare frie sanger: melodi og tekst er enten folkelige eller av folk som har vært døde i over 70 år.
+   Der den norske barneteksten kan være beskyttet, står det en egen, nyskrevet sjøløvetekst.
+   Noter: g a b = under C, C–B = midten, C' = over. # = kryss, & = b. Tallet er antall slag.
+   Tekst: én stavelse per tone, «-» når ordet fortsetter, «_» når stavelsen holdes over til neste tone, «/» = ny linje.
+   m = [slag i takta, opptakt], 6 = 6/8. st "h" = hvilende akkorder (salme), ellers bass og akkord. k = akkorder. */
+const FREQ=[196.00,220.00,246.94,261.63,293.66,329.63,349.23,392.00,440.00];
+const COLS=["#e4572e","#f28c38","#f2b134","#8cc152","#3fb0ac","#4a89dc","#6a5acd","#b05cc8","#e05c9a"];
+const SONGS=[
+ /* ---------- norsk ---------- */
+ {n:"Ja, vi elsker",c:"no",bpm:100,m:[4,0],st:"h",
+  s:"G:1.5 G:.5 F#:.75 F#:.25 E:.75 E:.25 | D:2 b:2 | E:1.5 E:.5 D D | C:3 D:.75 D:.25 | D E E F# | F#:2 G:2 | G:1.5 G:.5 F# G | A:4 | D:1.5 C:.5 b a | g a b C | D:1.5 E:.5 D C | b:4 | E:1.5 D:.5 C b | a b C D | D:1.5 E:.5 E F# | G:3 A:.75 A:.25 | A B C' B | A:2 G F#:.75 E:.25 | D:1.5 E:.5 E F# | G:4",
+  k:"G:2 D:1 Em:1 Bm:2 Em:2 C:2 G:2 Am:3 D7:1 G:1 Em:1 Am:1 D7:1 Bm:2 G:2 C:2 D7:1 G:1 D:4 G:2 D7:2 G:1 D7:1 G:1 C:1 G:2 D7:2 G:4 C:2 G:2 Am:2 Am:1 D7:1 G:2 Am:1 D7:1 G:3 D7:1 D7:1 G:1 Am:1 G:1 Am:2 G:1 D7:1 G:2 Am:1 D7:1 G:4",
+  t:"Ja, vi el- sker det- te lan- det, / som det sti- ger frem, / fu- ret, vær- bitt o- ver van- net, / med de tu- sen hjem. / El- sker, el- sker det og ten- ker / på vår far og mor / og den sa- ga- natt som sen- ker / drøm- mer på vår jord. / Og den sa- ga- natt som sen- ker, / sen- ker drøm- mer på vår jord."},
+ {n:"Fader Jakob",c:"no",bpm:120,m:[4,0],s:"C D E C C D E C E F G:2 E F G:2 G:.5 A:.5 G:.5 F:.5 E C G:.5 A:.5 G:.5 F:.5 E C C g C:2 C g C:2",
+  t:"Fa- der Ja- kob, fa- der Ja- kob, / so- ver du? so- ver du? / Hø- rer du ei klok- ken? hø- rer du ei klok- ken? / Ding, dang, dong! ding, dang, dong!",
+  te:"Are you sleep- ing, are you sleep- ing, / Broth- er John? Broth- er John? / Morn- ing bells are ring- ing, morn- ing bells are ring- ing: / Ding, dang, dong! ding, dang, dong!"},
+ {n:"Lisa gikk til skolen",c:"no",bpm:126,m:[4,0],s:"G E E:2 F D D:2 C D E F G G G:2 G E E:2 F D D:2 C E G G C:4 D D D D D E F:2 E E E E E F G:2 G E E:2 F D D:2 C E G G C:4",
+  t:"Li- sa gikk til en kai, / så en lø- ve vin- ke hei! / Den sa: ørk! Hun sa: hei! / Skal vi syn- ge nå? / Sjø- løv- klas- sen står på rad, / al- le syn- ger, al- le glad. / Klapp med luff! Syng med oss! / Du er med i dag!",
+  te:"Light- ly row! Light- ly row! / O'er the glass- y waves we go; / smooth- ly glide! Smooth- ly glide! / On the si- lent tide. / Let the winds and wa- ters be / min- gled with our mel- o- dy; / sing and float! Sing and float! / In our lit- tle boat."},
+ {n:"Blinke, blinke, lille stjerne",c:"no",bpm:112,m:[4,0],s:"C C G G A A G:2 F F E E D D C:2 G G F F E E D:2 G G F F E E D:2 C C G G A A G:2 F F E E D D C:2",
+  t:"Stjer- ne o- ver bro- en her, / blink til al- le, fjern og nær. / Lys for bå- ten, lys for meg, / lys for al- le på sin vei. / Stjer- ne o- ver bro- en her, / blink til al- le, fjern og nær.",
+  te:"Twin- kle, twin- kle, lit- tle star, / how I won- der what you are! / Up a- bove the world so high, / like a dia- mond in the sky. / Twin- kle, twin- kle, lit- tle star, / how I won- der what you are!"},
+ {n:"Bjelleklang",c:"no",bpm:150,m:[4,0],s:"E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E E:.5 E:.5 E D D E D:2 G:2 E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E E:.5 E:.5 G G F D C:4",
+  t:"Ding, ding, ding! Ding, ding, ding! / Vog- na rul- ler frem! / Opp en bak- ke, ned en bak- ke, så / kjø- rer vog- na hjem, hei! / Ding, ding, ding! Ding, ding, ding! / Klok- ka rin- ger nå! / Al- le sjø- lø- ver i by- en vil / væ- re med og- så!",
+  te:"Jin- gle bells, jin- gle bells, / jin- gle all the way! / Oh, what fun it is to ride in a / one- horse o- pen sleigh, hey! / Jin- gle bells, jin- gle bells, / jin- gle all the way! / Oh, what fun it is to ride in a / one- horse o- pen sleigh!"},
+ {n:"Lille Petter Edderkopp",c:"no",bpm:120,m:[6,.5],s:"g:.5 C C:.5 C D:.5 E:1.5 E E:.5 E D:.5 C D:.5 E C:2.5 E:1.5 E:.5 F G:2 G F E F G E:3 C:1.5 C:.5 D E:2 E D C D E C:2 g:.5 g:.5 C C:.5 C D:.5 E:1.5 E E:.5 E D:.5 C D:.5 E C:3",
+  t:"Den lil- le Pet- ter Sjø- løv / han klat- ret opp på kai- en. / Så kom en bøl- ge og vas- ket ham vekk. / Så skin- te so- la og tør- ket hans pels, / og den lil- le Pet- ter Sjø- løv / han klat- ret opp i- gjen. _",
+  te:"The it- sy bit- sy spi- der / climbed up the wa- ter- spout. _ / Down came the rain and washed the spi- der out. / Out came the sun and dried up all the rain, / and the it- sy bit- sy spi- der / climbed up the spout a- gain. _"},
+ {n:"Hjulene på bussen",c:"no",bpm:132,m:[4,1],s:"g C C:.5 C:.5 C E G E C:2 D b g:2 G E C:2 g C C:.5 C:.5 C E G E C:2 D:2 g:2 C:4",
+  t:"Nå går al- le hju- la rundt og rundt, / rundt og rundt, rundt og rundt, / nå går al- le hju- la rundt og rundt, / opp til oss!",
+  te:"The wheels on the cars go round and round, / round and round, round and round, / the wheels on the cars go round and round, / up the hill!"},
+ {n:"Ro, ro, ro din båt",c:"no",bpm:150,m:[6,0],s:"g:1.5 g:1.5 g a:.5 b:1.5 b a:.5 b C:.5 D:3 G:.5 G:.5 G:.5 D:.5 D:.5 D:.5 b:.5 b:.5 b:.5 g:.5 g:.5 g:.5 D C:.5 b a:.5 g:3",
+  t:"Ro, ro, ro din båt / un- der bro- en her, / hop- pen- de, sprut- ten- de, sjø- lø- ver duk- ken- de, / vin- ker der og der!",
+  te:"Row, row, row your boat / gent- ly down the stream, / mer- ri- ly, mer- ri- ly, mer- ri- ly, mer- ri- ly, / life is but a dream!"},
+ {n:"Deilig er jorden",c:"no",bpm:104,m:[4,0],st:"h",
+  s:"C:2 C C | D b C:2 | E:2 E E | F D E:2 | G:2 C' A | G:2 F E | F:2 E:2 | D:4 | G:2 A G | G E F:2 | F:2 G F | F D E:2 | E:2 E E | G:3 F | E:2 D:2 | C:4",
+  k:"C:4 G7:2 C:2 C:4 G7:2 C:2 C:2 F:2 C:4 Dm:2 C:2 G:4 C:4 C:2 F:2 G7:4 G7:2 C:2 Am:4 C:3 F:1 C:2 G7:2 C:4",
+  t:"Dei- lig er jor- _ den, / prek- tig er Guds him- mel, / skjønn er _ sje- le- nes pil- grims- gang! / Gjen- nom de fag- _ re / ri- ker på jor- _ den / går vi til pa- ra- dis med sang.",
+  te:"Beau- ti- ful Sav- _ ior, / King of cre- a- _ tion, / Son of _ God and _ Son of Man! / Tru- ly I'd love _ Thee, / tru- ly I'd serve _ Thee, / light of my soul, my joy, my crown."},
+ {n:"Jeg er så glad hver julekveld",c:"no",bpm:88,m:[6,.5],
+  s:"C:.5 | F F:.5 A:.75 G:.25 F:.5 | E F:.5 G C:.5 | G A:.5 B&:.75 A:.25 G:.5 | A:2.5 C:.5 | F F:.5 A:.75 G:.25 F:.5 | E D:.5 B& G:.5 | F F:.5 E:.75 D:.25 E:.5 | F:2.5 C:.5 | F F:.5 A:.75 G:.25 F:.5 | E F:.5 G C:.5 | G A:.5 B&:.75 A:.25 G:.5 | A:2.5 C:.5 | F F:.5 A:.75 G:.25 F:.5 | E D:.5 B& G:.5 | F F:.5 E:.75 D:.25 E:.5 | F:2.5",
+  k:"F:3 C7:3 C7:3 F:3 F:3 C7:1.5 Gm:1.5 F:1.5 C7:1.5 F:3 F:3 C7:3 C7:3 F:3 F:3 C7:1.5 Gm:1.5 F:1.5 C7:1.5 F:2.5",
+  t:"Jeg er så glad _ hver ju- le- kveld, / for da ble Je- _ sus født; / da lys- te stjer- _ nen som en sol, / og eng- ler sang _ så søtt. / Det lil- le barn _ i Bet- le- hem, / han var en kon- _ ge stor / som kom fra him- _ lens høy- e slott / ned til vår ar- _ me jord.",
+  te:"I love the night _ of Christ- mas Eve, / for Je- sus then _ was born; / a star was shin- _ ing like the sun, / and an- gels sang _ till morn. / The lit- tle child _ in Beth- le- hem, / he was a king _ so great; / he came from heav- _ en's hall of gold / down through a sta- _ ble gate."},
+ {n:"Glade jul",c:"no",bpm:52,m:[3,0],st:"h",
+  s:"D:.75 E:.25 D:.5 b:1.5 | D:.75 E:.25 D:.5 b:1.5 | A A:.5 F# F#:.5 | G G:.5 D:1.5 | E E:.5 G:.75 F#:.25 E:.5 | D:.75 E:.25 D:.5 b:1.5 | E E:.5 G:.75 F#:.25 E:.5 | D:.75 E:.25 D:.5 b:1.5 | A A:.5 C':.75 A:.25 F#:.5 | G:1.5 B:1.5 | G:.5 D:.5 b:.5 D:.75 C:.25 a:.5 | g:3",
+  k:"G:3 G:3 D7:3 G:3 C:3 G:3 C:3 G:3 D7:3 G:3 G:1.5 D7:1.5 G:3",
+  t:"Gla- _ de jul, hel- li- ge jul! / Eng- ler da- ler ned i skjul; / hit de fly- ver med pa- ra- dis- grønt, / hvor de ser _ hva for Gud er skjønt, / lønn- lig i- blant oss de går, / lønn- lig i- blant oss de går.",
+  te:"Si- _ lent night, ho- _ ly night, / all is calm, _ all is bright / round yon Vir- _ gin moth- er and child, / ho- ly in- fant so ten- der and mild, / sleep in heav- en- ly peace, _ / sleep _ in heav- en- ly peace."},
+ {n:"Morgenstemning (Grieg)",c:"no",bpm:100,m:[3,0],s:"G E:.5 D:.5 C:.5 D:.5 E G E:.5 D:.5 C:.5 D:.5 E G E:.5 G:.5 A:.5 E:.5 A G E:.5 D:.5 C:3 G E:.5 D:.5 C:.5 D:.5 E G E:.5 D:.5 C:.5 D:.5 E G E:.5 G:.5 A:.5 E:.5 A G E:.5 D:.5 C:3",
+  t:"So- la står opp o- ver / by- en og bro- en, og / må- ke- ne hil- ser god / mor- gen til deg. / Bøl- ge- ne glit- rer, og / tå- ka den let- ter, hver / sjø- lø- ve strek- ker seg: / da- gen er her!",
+  te:"Morn- ing is wak- ing the / bay and the cit- y, the / gulls are all sing- ing good / morn- ing to you. / Fog rolls a- way from the / bridge and the har- bor, each / sea li- on stretch- es: a / new day is here!"},
+ /* ---------- engelsk ---------- */
+ {n:"Amazing Grace",c:"en",bpm:96,m:[3,1],st:"h",
+  s:"g C:2 E:.5 C:.5 E:2 D C:2 a g:2 g C:2 E:.5 C:.5 E:2 D G:5 E G:1.5 E:.5 G:.5 E:.5 C:2 g a:1.5 C:.5 C:.5 a:.5 g:2 g C:2 E:.5 C:.5 E:2 D C:5",
+  t:"A- maz- ing _ grace! How sweet the sound / that saved a _ wretch like me! / I once _ was _ lost, but now _ am _ found, / was blind, but _ now I see."},
+ {n:"What a Friend We Have in Jesus",c:"en",bpm:100,m:[4,0],
+  s:"G:1.5 G:.5 A:.5 G:.5 E:.5 C:.5 | C:2 a:2 | g:1.5 C:.5 E:.5 C:.5 G:.5 E:.5 | D:4 | G:1.5 G:.5 A:.5 G:.5 E:.5 C:.5 | C:2 a:2 | g:1.5 C:.5 E:.5 D:.5 C:.5 b:.5 | C:4 | D:1.5 C#:.5 D:.5 E:.5 F:.5 D:.5 | E:2 G:2 | A:1.5 A:.5 G:.5 E:.5 F:.5 E:.5 | D:4 | G:1.5 G:.5 A:.5 G:.5 E:.5 C:.5 | C:2 a:2 | g:1.5 C:.5 E:.5 D:.5 C:.5 b:.5 | C:4",
+  k:"C:4 F:4 C:4 G:4 C:4 F:4 C:2 G7:2 C:4 G:4 C:4 F:2 C:2 G:4 C:4 F:4 C:2 G7:2 C:4",
+  t:"What a friend we have in Je- sus, / all our sins and griefs to bear! / What a priv- i- lege to car- ry / ev- 'ry- thing to God in prayer! / Oh, what peace we of- ten for- feit, / oh, what need- less pain we bear, / all be- cause we do not car- ry / ev- 'ry- thing to God in prayer!"},
+ {n:"Eternal Father (sjømannssalmen)",c:"en",bpm:96,m:[4,1],st:"h",
+  s:"C | E:1.5 E:.5 G G | A A G G | C' D' B G | G F# G D | F:1.5 F:.5 E E | G:1.5 G:.5 F# B | G F# E A | G F# E E | E:1.5 E:.5 F F | F#:1.5 F#:.5 G G | G A G E | D:1.5 C:.5 C",
+  k:"C:4 F:2 C:2 Am:1 D:1 G:2 G:1 D7:1 G:2 G7:2 C:2 Em:2 B:2 Em:1 B7:1 Em:1 Am:1 Em:1 B7:1 E:2 C7:2 F:2 D7:2 G:2 C:1 F:1 C:2 G7:1.5 C:1.5",
+  t:"E- ter- nal Fa- ther, strong to save, / whose arm hath bound the rest- less wave, / who bidd'st the might- y o- cean deep / its own ap- point- ed lim- its keep: / O hear us when we cry to Thee / for those in per- il on the sea!"},
+ {n:"Glory, Glory, Hallelujah",c:"en",bpm:104,m:[4,.5],
+  s:"C:.25 C:.25 | C:.75 C:.25 C:.75 b&:.25 a:.75 C:.25 F:.75 G:.25 | A:.75 A:.25 A:.75 G:.25 F F:.75 E:.25 | D:.75 D:.25 D:.75 E:.25 F:.75 E:.25 F:.75 D:.25 | C:.75 D:.25 C:.75 a:.25 C C:.75 C:.25 | C:.75 C:.25 C:.75 b&:.25 a:.75 C:.25 F:.75 G:.25 | A:.75 A:.25 A:.75 G:.25 F F | G G F E | F:4 | C:1.5 b&:.5 a:.75 C:.25 F:.75 G:.25 | A:2 F:2 | D:1.5 E:.5 F:.75 E:.25 F:.75 D:.25 | C:2 a:2 | C:1.5 b&:.5 a:.75 C:.25 F:.75 G:.25 | A:2 F F | G G F E | F:4",
+  k:"F:4 F:4 B&:4 F:4 F:4 F:2 Dm:2 Gm:2 C7:2 F:4 F:4 F:4 B&:4 F:4 F:4 F:2 Dm:2 Gm:2 C7:2 F:4",
+  t:"Mine _ eyes have seen the glo- ry of the com- ing of the Lord; / He is tramp- ling out the vin- tage where the grapes of wrath are stored; / He hath loosed the fate- ful light- ning of His ter- ri- ble swift sword; / His truth is march- ing on. / Glo- ry, glo- ry, hal- le- lu- jah! / Glo- ry, glo- ry, hal- le- lu- jah! / Glo- ry, glo- ry, hal- le- lu- jah! / His truth is march- ing on."},
+ {n:"Happy Birthday",c:"en",bpm:108,m:[3,1],s:"g:.75 g:.25 a g C b:2 g:.75 g:.25 a g D C:2 g:.75 g:.25 G E C b a:2 F:.75 F:.25 E C D C:3",
+  t:"Hap- py birth- day to you, / hap- py birth- day to you, / hap- py birth- day, dear sail- or, / hap- py birth- day to you!"},
+ {n:"Ode to Joy",c:"en",bpm:120,m:[4,0],s:"E E F G G F E D C C D E E:1.5 D:.5 D:2 E E F G G F E D C C D E D:1.5 C:.5 C:2 D D E C D E:.5 F:.5 E C D E:.5 F:.5 E D C D g:2 E E F G G F E D C C D E D:1.5 C:.5 C:2",
+  t:"Joy- ful, joy- ful, we a- dore Thee, / God of glo- ry, Lord of love; / hearts un- fold like flow'rs be- fore Thee, / open- ing to the sun a- bove. / Melt the clouds of sin and _ sad- ness, / drive the _ dark of doubt a- way; / giv- er of im- mor- tal glad- ness, / fill us with the light of day!"},
+];
+/* note → sjøløve: samme bokstav, sjøløva synger i riktig høyde også når tonen ligger utenfor bryggene */
+const NB={C:60,D:62,E:64,F:65,G:67,A:69,B:71}, LI={G:0,A:1,B:2,C:3,D:4,E:5,F:6};
+const parse=s=>s.split(/[\s|]+/).filter(Boolean).map(x=>{ const [,b,fo,ok,d]=/^([A-Ga-g])([#&]?)('*)(?::([\d.]+))?$/.exec(x), B=b.toUpperCase(), m=NB[B]+(b===B?0:-12)+ok.length*12+(fo==="#"?1:fo==="&"?-1:0); return {i:LI[B]+(b===B&&B<"B"||b===B&&B==="G"?7:0),m,f:440*2**((m-69)/12),d:d?+d:1}; });
+/* tekst → linjer med stavelser, og hvilken stavelse hver tone hører til */
+const tekst=t=>{ const L=[],N=[]; let ny=true; for(const w of (t||"").trim().split(/\s+/)){ if(!w) continue; if(w==="/"){ ny=true; continue; } if(ny){ L.push([]); ny=false; } const l=L[L.length-1]; if(w!=="_") l.push({s:w.replace(/-$/,""),b:w.endsWith("-")&&w.length>1}); N.push([L.length-1,l.length-1]); } return {L,N}; };
+SONGS.forEach(x=>{ x.notes=parse(x.s); x.tx=tekst(HB.EN&&x.te||x.t); });
+
+/* ---------- lyd ---------- */
+function sing(i,len=.42,f=FREQ[i]){const a=HB.audio();if(!a||HB.muted)return;const t=a.currentTime;
+  const o=a.createOscillator(),o2=a.createOscillator(),lp=a.createBiquadFilter(),bp=a.createBiquadFilter(),g=a.createGain(),v=a.createOscillator(),vg=a.createGain();
+  o.type="sawtooth";o2.type="sine";o.frequency.setValueAtTime(f*.86,t);o.frequency.exponentialRampToValueAtTime(f,t+.06);o2.frequency.setValueAtTime(f*2*.86,t);o2.frequency.exponentialRampToValueAtTime(f*2,t+.06);
+  v.frequency.value=6;vg.gain.value=f*.012;v.connect(vg);vg.connect(o.frequency);vg.connect(o2.frequency);
+  lp.type="lowpass";lp.frequency.setValueAtTime(700,t);lp.frequency.linearRampToValueAtTime(1900,t+.05);lp.frequency.linearRampToValueAtTime(1100,t+len);bp.type="peaking";bp.frequency.value=900;bp.gain.value=6;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.025);g.gain.setValueAtTime(.2,t+len*.6);g.gain.exponentialRampToValueAtTime(.0001,t+len+.08);
+  o.connect(lp);o2.connect(lp);lp.connect(bp).connect(g).connect(HB.ut());[o,o2,v].forEach(x=>{x.start(t);x.stop(t+len+.12);});}
+function drum(){const a=HB.audio();if(!a||HB.muted)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(50,t+.25);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.4);HB.noise(.06,.08,0,3000);}
+/* sangteksten: linja som synges, stavelse for stavelse, og linja etter */
+let VIS=localStorage.getItem("hb-sjo-tekst")!=="0",TX=null;
+const visTekst=()=>{$("#txt").textContent=VIS?"Tekst: på":"Tekst: av";$("#tekst").hidden=!(VIS&&TX&&(P.on||F.on));};
+$("#txt").onclick=()=>{VIS=!VIS;localStorage.setItem("hb-sjo-tekst",VIS?"1":"0");visTekst();};
+const linje=(l,el)=>{el.textContent="";(l||[]).forEach((s,k)=>{const e=document.createElement("span");e.textContent=s.s;el.append(e,s.b||k===l.length-1?"":" ");});};
+function tekstTil(k){if(!TX)return;const n=TX.N[Math.max(0,k)];if(!n)return;if(TX.l!==n[0]){TX.l=n[0];linje(TX.L[n[0]],$("#tNaa"));linje(TX.L[n[0]+1],$("#tNest"));}[...$("#tNaa").children].forEach((e,j)=>{e.className=k<0?"":j<n[1]?"s":j===n[1]?"n":"";});}
+function tekstStart(s){TX={L:s.tx.L,N:s.tx.N,l:-1};tekstTil(-1);visTekst();}
+
+/* ---------- tegning ---------- */
+let VW=1600,VH=900,LAY=[],wide=true;
+const lionSVG=(i,x,y,s)=>{const c=["#8a5a3a","#7a4e34","#94603e","#6e4a32","#8a5a3a","#9b6a46","#7a4e34","#8a5a3a","#6e4a32"][i],lt="#c9956a",dk="#3b2418";
+  const acc=[
+   `<g transform="translate(0 -30)"><path d="M-34 0 Q0 -26 34 0 L30 8 L-30 8Z" fill="#fff"/><rect x="-32" y="2" width="64" height="9" rx="3" fill="#002e5a"/><path d="M-28 10 L28 10 Q20 20 -20 18Z" fill="#1f2a3d"/><circle cx="0" cy="-8" r="4" fill="#b8934a"/></g>`,
+   `<g transform="translate(0 72)"><path d="M0 0 L-20 -11 L-20 11Z M0 0 L20 -11 L20 11Z" fill="#e4572e"/><circle r="5" fill="#c0362c"/></g>`,
+   `<g transform="translate(4 -28) rotate(12)"><path d="M-30 6 Q-4 -60 26 -40 Q12 -20 30 6Z" fill="#c0362c"/><rect x="-34" y="0" width="68" height="12" rx="6" fill="#fff"/><circle cx="28" cy="-42" r="8" fill="#fff"/></g>`,
+   `<g transform="translate(-20 -26)">${[0,1,2,3,4].map(k=>`<ellipse cx="${Math.cos(k*1.256)*8}" cy="${Math.sin(k*1.256)*8}" rx="7" ry="5" transform="rotate(${k*72} ${Math.cos(k*1.256)*8} ${Math.sin(k*1.256)*8})" fill="#f6c2d6"/>`).join("")}<circle r="5" fill="#f2b134"/></g>`,
+   `<g transform="translate(16 -28)"><path d="M0 0 L-16 -10 L-14 10Z M0 0 L16 -10 L14 10Z" fill="#e05c9a"/><circle r="4" fill="#c2457f"/></g>`,
+   `<g transform="translate(0 -6)"><rect x="-30" y="-8" width="24" height="15" rx="6" fill="#1f2a3d"/><rect x="6" y="-8" width="24" height="15" rx="6" fill="#1f2a3d"/><rect x="-8" y="-4" width="16" height="3" fill="#1f2a3d"/><rect x="-26" y="-6" width="8" height="4" rx="2" fill="#fff" opacity=".5"/></g>`,
+   `<g transform="translate(0 66)"><path d="M-30 -6 Q0 8 30 -6 L30 6 Q0 20 -30 6Z" fill="#f2b134"/><path d="M14 6 L22 36 L10 34 L6 8Z" fill="#e09a1f"/></g>`,
+   `<g transform="translate(0 -32)"><path d="M-22 6 L-24 -18 L-12 -6 L0 -22 L12 -6 L24 -18 L22 6Z" fill="#f2c94c" stroke="#b8934a" stroke-width="2"/><circle cx="0" cy="-2" r="3" fill="#e4572e"/></g>`,
+   `<g transform="translate(0 -30)"><rect x="-20" y="-40" width="40" height="40" rx="3" fill="#1f2a3d"/><rect x="-30" y="-4" width="60" height="8" rx="4" fill="#1f2a3d"/><rect x="-20" y="-12" width="40" height="7" fill="#c0362c"/></g>`][i];
+  return `<g class="lion" data-i="${i}" transform="translate(${x} ${y}) scale(${s})" role="button" aria-label="Sjøløve ${i+1}">
+   <ellipse class="ring" cx="0" cy="6" rx="66" ry="18" fill="none" stroke="${COLS[i]}" stroke-width="5"/>
+   <ellipse class="pad" cx="0" cy="6" rx="62" ry="16" fill="${COLS[i]}" fill-opacity=".55"/>
+   <g class="hopg"><g class="brg" style="--d:${(i*.37)%3}s">
+    <path d="M-30 -6 L-62 4 L-54 -14Z M30 -6 L62 4 L54 -14Z" fill="${dk}" opacity=".7"/>
+    <path d="M-44 0 C-56 -60 -44 -128 -6 -146 C26 -156 50 -120 48 -70 C48 -30 42 0 30 0Z" fill="${c}"/>
+    <ellipse cx="4" cy="-58" rx="26" ry="46" fill="${lt}" opacity=".55"/>
+    <path d="M-36 -40 Q-60 -20 -58 0 Q-44 -6 -30 -22Z" fill="${dk}" opacity=".8"/><path d="M40 -40 Q62 -20 60 0 Q46 -6 34 -22Z" fill="${dk}" opacity=".8"/>
+    <g class="headg"><g transform="translate(4 -158)">
+     <ellipse rx="40" ry="35" fill="${c}"/>
+     <ellipse cx="0" cy="13" rx="21" ry="14" fill="${lt}"/>
+     <g class="eye"><circle cx="-15" cy="-9" r="7.5" fill="${dk}"/><circle cx="15" cy="-9" r="7.5" fill="${dk}"/><circle cx="-12.5" cy="-11.5" r="2.4" fill="#fff"/><circle cx="17.5" cy="-11.5" r="2.4" fill="#fff"/></g>
+     <circle cx="-26" cy="6" r="6" fill="#f08a8a" opacity=".45"/><circle cx="26" cy="6" r="6" fill="#f08a8a" opacity=".45"/>
+     <ellipse cx="0" cy="4" rx="7" ry="5" fill="${dk}"/>
+     <path class="smile" d="M-7 16 Q0 22 7 16" stroke="${dk}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+     <g class="mouth"><ellipse cx="0" cy="20" rx="9" ry="9" fill="#7a2230"/><ellipse cx="0" cy="25" rx="5" ry="3.5" fill="#e86a7a"/></g>
+     <g stroke="${dk}" stroke-width="1.4" opacity=".55"><line x1="-12" y1="14" x2="-34" y2="10"/><line x1="-12" y1="17" x2="-34" y2="20"/><line x1="12" y1="14" x2="34" y2="10"/><line x1="12" y1="17" x2="34" y2="20"/></g>
+     ${acc}
+    </g></g>
+   </g></g>
+   <g class="arrow"><path d="M-14 -250 L14 -250 L0 -232Z" fill="${COLS[i]}" stroke="#fff" stroke-width="3"/></g>
+   <rect x="-62" y="-240" width="124" height="250" fill="transparent"/>
+  </g>`;};
+function cloud(x,y,s){return `<g class="cl"><g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".9"><ellipse rx="74" ry="22"/><ellipse cx="-30" cy="-14" rx="34" ry="24"/><ellipse cx="18" cy="-22" rx="42" ry="32"/></g></g>`;}
+function build(){const r=svg.getBoundingClientRect();wide=r.width/r.height>1.05;VW=wide?1600:900;VH=wide?900:Math.max(1300,Math.round(900*r.height/r.width));svg.setAttribute("viewBox",`0 0 ${VW} ${VH}`);svg.setAttribute("preserveAspectRatio","xMidYMid slice");
+  const hz=wide?400:380;let s=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc2e4"/><stop offset="1" stop-color="#f6e9d6"/></linearGradient><linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aa3c6"/><stop offset="1" stop-color="#2c5f84"/></linearGradient></defs>`;
+  s+=`<rect width="${VW}" height="${VH}" fill="url(#sk)"/><circle cx="${VW*.82}" cy="${hz*.32}" r="90" fill="#fff6d8" opacity=".35"/><circle cx="${VW*.82}" cy="${hz*.32}" r="38" fill="#fff1c2"/>`+cloud(VW*.15,hz*.28,1)+cloud(VW*.55,hz*.18,.8)+cloud(VW*.9,hz*.5,.6);
+  /* Marin-åsene, brua og Alcatraz */
+  let d=`M0 ${hz+10}`;for(let x=0;x<=VW;x+=30)d+=`L${x} ${(hz-40-30*Math.sin(x/220)-14*Math.sin(x/80)).toFixed(1)}`;s+=`<path d="${d}L${VW} ${hz+10}Z" fill="#9db08a"/>`;
+  const bx=wide?260:120,bw=wide?620:420;s+=`<g opacity=".9"><rect x="${bx+bw*.2-6}" y="${hz-170}" width="12" height="180" fill="#c0362c"/><rect x="${bx+bw*.8-6}" y="${hz-170}" width="12" height="180" fill="#c0362c"/><path d="M${bx-60} ${hz-6} Q${bx+bw*.1} ${hz-40} ${bx+bw*.2} ${hz-168} Q${bx+bw*.5} ${hz-40} ${bx+bw*.8} ${hz-168} Q${bx+bw*.9} ${hz-40} ${bx+bw+60} ${hz-6}" stroke="#c0362c" stroke-width="4" fill="none"/><rect x="${bx-80}" y="${hz-14}" width="${bw+160}" height="9" fill="#c0362c"/></g>`;
+  const ax=wide?1150:640;s+=`<rect y="${hz}" width="${VW}" height="${VH-hz}" fill="url(#wt)"/><g transform="translate(${ax} ${hz+18})"><path d="M-110 0 Q-70 -34 -10 -38 L90 -32 Q130 -16 150 0Z" fill="#b8a98e"/><rect x="-40" y="-64" width="110" height="30" fill="#efe6d4"/><rect x="70" y="-98" width="10" height="64" fill="#efe6d4"/></g>`;
+  for(let i=0;i<40;i++){const y=hz+20+Math.random()*(VH-hz-40);s+=`<rect class="wv" style="animation-delay:${(Math.random()*3).toFixed(1)}s" x="${(Math.random()*VW).toFixed(0)}" y="${y.toFixed(0)}" width="${(16+Math.random()*40).toFixed(0)}" height="3" rx="1.5" fill="#fff" opacity=".35"/>`;}
+  /* brygger og sjøløver */
+  LAY=[];let docks="",lions="";
+  if(wide){const y=722,sc=1.04;docks+=dock(90,y-20,1420,90);for(let i=0;i<9;i++)LAY.push([185+i*154,y+8,sc]);}
+  else{const rows=3,top=hz+330,gap=(VH-top-190)/(rows-1);for(let r=0;r<rows;r++){const y=top+r*gap;docks+=dock(40,y-22,820,80);for(let k=0;k<3;k++)LAY.push([170+k*280,y+6,1.22]);}}
+  LAY.forEach(([x,y,sc],i)=>lions+=lionSVG(i,x,y,sc));
+  /* dirigent-måke og badeball */
+  const gx=wide?60:70,gy=wide?600:hz+120;const gull=`<g id="cond" transform="translate(${gx} ${gy})"><rect x="-10" y="0" width="20" height="${wide?140:90}" fill="#6a4c32"/><ellipse cx="0" cy="-2" rx="14" ry="4" fill="#5b4330"/><g transform="translate(0 -6)"><ellipse cx="0" cy="-24" rx="18" ry="22" fill="#fff"/><path d="M-16 -30 Q-28 -16 -14 -8Z" fill="#b9c0c8"/><circle cx="4" cy="-50" r="13" fill="#fff"/><circle cx="8" cy="-53" r="2.4" fill="#222"/><path d="M15 -50 L30 -47 L15 -44Z" fill="#f2953c"/><rect x="-14" y="-66" width="26" height="8" rx="2" fill="#1f2a3d"/><rect x="-9" y="-84" width="16" height="20" rx="2" fill="#1f2a3d"/><g transform="translate(14 -26)"><g class="baton"><line x1="0" y1="0" x2="30" y2="-36" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="0" cy="0" r="4" fill="#b9c0c8"/></g></g><path d="M-6 -2 L-8 6 M6 -2 L8 6" stroke="#f2953c" stroke-width="3"/></g></g>`;
+  const bxx=wide?1530:810,byy=wide?640:hz+330+128;const ball=`<g transform="translate(${bxx} ${byy})"><g class="ball" id="ball"><circle r="34" fill="#fff"/><path d="M0 -34 A34 34 0 0 1 29 -17 L0 0Z" fill="#e4572e"/><path d="M29 17 A34 34 0 0 1 0 34 L0 0Z" fill="#f2b134"/><path d="M-29 17 A34 34 0 0 1 -29 -17 L0 0Z" fill="#4a89dc"/><circle r="7" fill="#fff"/><ellipse cx="-12" cy="-16" rx="8" ry="4" fill="#fff" opacity=".6"/></g></g>`;
+  svg.innerHTML=s+docks+gull+ball+lions+`<g id="fx"></g>`;
+  svg.querySelectorAll(".lion").forEach(g=>g.addEventListener("pointerdown",e=>{e.preventDefault();tapLion(+g.dataset.i);}));
+  $("#ball").addEventListener("pointerdown",e=>{e.preventDefault();drum();const b=$("#ball");b.classList.remove("boing");void b.getBBox();b.classList.add("boing");});}
+function dock(x,y,w,h){let s=`<rect x="${x}" y="${y+h-10}" width="${w}" height="16" fill="#000" opacity=".12" rx="8"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#a8835a"/><rect x="${x}" y="${y}" width="${w}" height="12" rx="6" fill="#c19a6b"/>`;for(let k=x+40;k<x+w;k+=60)s+=`<rect x="${k}" y="${y+12}" width="3" height="${h-14}" fill="#8a6a44" opacity=".6"/>`;s+=`<rect x="${x}" y="${y+h-14}" width="${w}" height="14" rx="6" fill="#7a5a3c"/>`;return s;}
+
+/* ---------- samspill ---------- */
+const L=i=>svg.querySelector(`.lion[data-i="${i}"]`);
+function flash(i,len=.42){const g=L(i);if(!g)return;g.classList.remove("sing");void g.getBBox();g.classList.add("sing");clearTimeout(g._t);g._t=setTimeout(()=>g.classList.remove("sing"),Math.max(260,len*1000));
+  const[x,y,sc]=LAY[i],n=document.createElementNS(NS,"text");n.setAttribute("x",x+20);n.setAttribute("y",y-250*sc);n.setAttribute("font-size",46);n.setAttribute("font-weight","800");n.setAttribute("fill",COLS[i]);n.setAttribute("stroke","#fff");n.setAttribute("stroke-width","3");n.setAttribute("paint-order","stroke");n.setAttribute("class","note");n.style.setProperty("--dx",(Math.random()*60-30)+"px");n.textContent=Math.random()<.5?"♪":"♫";$("#fx").appendChild(n);setTimeout(()=>n.remove(),1400);}
+function tapLion(i){$("#hello").classList.add("off");HB.audio();const nf=F.on&&F.song.notes[F.k];sing(i,.42,nf&&nf.i===i?nf.f:FREQ[i]);flash(i);
+  if(M.on)memTap(i);else if(F.on)followTap(i);}
+/* blunking og små hodevridninger */
+setInterval(()=>{const i=(Math.random()*9)|0,g=L(i);if(!g)return;g.classList.add(Math.random()<.7?"blink":"look");setTimeout(()=>g.classList.remove("blink","look"),Math.random()<.7?160:900);},700);
+
+/* ---------- avspilling og «spill selv» ---------- */
+const beat=s=>60/s.bpm;
+function stopAll(){P.timers.forEach(clearTimeout);P.timers=[];P.on=false;F.on=false;TX=null;visTekst();svg.querySelectorAll(".lion.next").forEach(g=>g.classList.remove("next"));$("#prog").hidden=true;$("#cond")&&$("#cond").classList.remove("conducting");}
+function listen(song){stopAll();P.on=true;const b=beat(song);let t=.25;$("#pName").textContent=song.n;$("#prog").hidden=false;$("#cond").classList.add("conducting");$("#cond").style.setProperty("--beat",b+"s");
+  const total=song.notes.reduce((a,n)=>a+n.d,0);let acc=0;
+  tekstStart(song);song.notes.forEach((n,k)=>{const at=t,len=Math.min(.9,n.d*b*.9);const a0=acc;P.timers.push(setTimeout(()=>{sing(n.i,len,n.f);flash(n.i,len);tekstTil(k);$("#pBar").style.width=(a0/total*100)+"%";},at*1000));t+=n.d*b;acc+=n.d;});
+  P.timers.push(setTimeout(()=>{$("#pBar").style.width="100%";bravo();stopAll();},(t+.4)*1000));}
+function follow(song){stopAll();F={on:true,song,k:0};$("#pName").textContent=song.n;$("#prog").hidden=false;$("#pBar").style.width="0";tekstStart(song);markNext();}
+function markNext(){svg.querySelectorAll(".lion.next").forEach(g=>g.classList.remove("next"));const n=F.song.notes[F.k];if(n){L(n.i).classList.add("next");tekstTil(F.k);}}
+function followTap(i){const n=F.song.notes[F.k];if(!n)return;if(i===n.i){F.k++;$("#pBar").style.width=(F.k/F.song.notes.length*100)+"%";if(F.k>=F.song.notes.length){svg.querySelectorAll(".lion.next").forEach(g=>g.classList.remove("next"));setTimeout(()=>{bravo("Bravo! Du spilte hele sangen!");stopAll();},350);}else markNext();}}
+$("#stop").onclick=()=>{stopAll();M.on=false;};
+function bravo(txt="Bravo!"){const fx=$("#fx");for(let k=0;k<9;k++)setTimeout(()=>flash(k,.3),k*70);
+  for(let i=0;i<60;i++){const c=document.createElementNS(NS,i%3?"rect":"circle"),x=VW/2,y=VH*.45;if(i%3){c.setAttribute("x",x);c.setAttribute("y",y);c.setAttribute("width",12);c.setAttribute("height",7);}else{c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("r",6);}c.setAttribute("fill",COLS[i%9]);c.setAttribute("class","conf");const a=Math.random()*6.28,v=200+Math.random()*450;c.style.setProperty("--dx",Math.cos(a)*v+"px");c.style.setProperty("--dy",(Math.sin(a)*v+260)+"px");c.style.setProperty("--r",(Math.random()*720)+"deg");fx.appendChild(c);setTimeout(()=>c.remove(),1900);}
+  const h=$("#hello");h.innerHTML=`<h2>${txt}</h2><p>Sjøløvene klapper med luffene!</p>`;h.classList.remove("off");setTimeout(()=>h.classList.add("off"),2200);HB.sfx.great();}
+
+/* ---------- huskeleken (toppliste) ---------- */
+const M={on:false,seq:[],k:0,lock:true};
+function memOpen(){stopAll();$("#mHead").textContent="Husk melodien!";$("#mTxt").hidden=false;$("#mScore").hidden=true;$("#mTop").innerHTML="";$("#mGo").textContent="Start";$("#mem").hidden=false;}
+function memStart(){$("#mem").hidden=true;M.on=true;M.seq=[];nextLevel();}
+function nextLevel(){M.seq.push((Math.random()*9)|0);M.k=0;M.lock=true;$("#pName").textContent=`Huskeleken · runde ${M.seq.length}`;$("#prog").hidden=false;$("#pBar").style.width="0";
+  const sp=Math.max(.38,.62-M.seq.length*.02);M.seq.forEach((i,k)=>P.timers.push(setTimeout(()=>{sing(i,.35);flash(i,.35);},(700+k*sp*1000))));P.timers.push(setTimeout(()=>{M.lock=false;},700+M.seq.length*sp*1000));}
+function memTap(i){if(M.lock)return;if(i===M.seq[M.k]){M.k++;$("#pBar").style.width=(M.k/M.seq.length*100)+"%";if(M.k>=M.seq.length){M.lock=true;HB.sfx.good();setTimeout(nextLevel,800);}}
+  else{M.on=false;M.lock=true;HB.sfx.bad();const sc=(M.seq.length-1)*100;stopAll();setTimeout(()=>{$("#mHead").textContent=sc?`Du husket ${M.seq.length-1} ${M.seq.length-1===1?"tone":"toner"}!`:"Oi, den var vrien!";$("#mTxt").hidden=true;$("#mScore").hidden=false;$("#mScore").textContent=sc+" poeng";$("#mGo").textContent="Prøv igjen";$("#mem").hidden=false;HB.showTop("sjolover",sc||null,$("#mTop"),{title:"Toppliste i huskeleken"});},500);}}
+$("#mGo").onclick=memStart;$("#mNo").onclick=()=>{$("#mem").hidden=true;M.on=false;};
+
+/* ---------- menylinje ---------- */
+let chosen=null;
+const GR=[["no","Norsk"],["en","Engelsk"]];
+$("#bar").innerHTML=`<button class="chip gold" id="memBtn">Huskeleken</button>`+GR.map(([g,navn])=>`<span class="lbl">${navn}</span>`+SONGS.map((s,i)=>s.c===g?`<button class="chip" data-s="${i}"><span class="dot" style="background:${COLS[(i*2)%9]}"></span>${s.n}</button>`:"").join("")).join("")+`<button class="chip" id="backBtn">Tilbake til boka</button>`;
+$("#bar").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{HB.audio();chosen=SONGS[+b.dataset.s];$("#kName").textContent=chosen.n;$("#pick").hidden=false;});
+$("#kListen").onclick=()=>{$("#pick").hidden=true;$("#hello").classList.add("off");listen(chosen);};
+$("#kPlay").onclick=()=>{$("#pick").hidden=true;$("#hello").classList.add("off");follow(chosen);};
+$("#kNo").onclick=()=>$("#pick").hidden=true;
+$("#memBtn").onclick=()=>{HB.audio();memOpen();};$("#backBtn").onclick=()=>HB.close();
+addEventListener("keydown",e=>{const k="123456789".indexOf(e.key);if(k>=0)tapLion(k);});
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{const w=svg.getBoundingClientRect();if((w.width/w.height>1.05)!==wide||!wide)build();},150);});
+build();setTimeout(()=>$("#hello").classList.add("off"),4200);
+window.__sj={tapLion,listen,follow,SONGS,memStart,M};
+</script>
+</body>
+</html>
