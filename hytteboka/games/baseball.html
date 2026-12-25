@@ -2,7 +2,7 @@
 <html lang="nb">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9ieucEdltebFmucrWRLyn8ta+q9ueJnJCoxGd6lECaQ=' 'sha256-0TRsXjVq6kFL/nKHS1+DecGKbKlFhH3VhH/O8R+6py8='; connect-src 'self' data: blob: https://iyewfbashmquuerbcods.supabase.co; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; ">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9ieucEdltebFmucrWRLyn8ta+q9ueJnJCoxGd6lECaQ=' 'sha256-Si300ZluNks/DbZPQzeriYHySEmOAXR+ECh4xQUMM50='; connect-src 'self' data: blob: https://iyewfbashmquuerbcods.supabase.co; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; ">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Goooo Giants!</title>
@@ -369,7 +369,7 @@ const lagFeiring=({E,LYD,balltype,env})=>{
     start(lag=0,navn){ stopp(); scene.environment=env(); const L=LAG[lag%3]; lagF.forEach((m,i)=>m.color.set(L[i])); if(!kO.length) kO=NAVN.slice().sort(()=>Math.random()-.5); let i=kO.findIndex(n=>!F[n].kan||F[n].kan()); if(i<0) i=0; let n=navn||kO.splice(i,1)[0]; if(F[n].kan&&!F[n].kan()) return false; naa=n; t=0; ei=0; rist=0; sving=0; A=innerWidth/innerHeight; glass.visible=false; fyll.intensity=.9; F[n].g.visible=true; PT.forEach(p=>p.L.length=0); F[n].start(); eks0=E.o.eksp; E.o.eksp=1.42; E.alt={scene,cam}; document.body.classList.add("fe"); api.steg(.001); return true; },
     steg(dt){ if(!naa) return; t+=dt; A=innerWidth/innerHeight; rist*=Math.exp(-dt*6); const f=F[naa]; f.hend.forEach((h,i)=>{ if(t>=h[0]&&t-dt<h[0]) h[1](); }); f.steg(t,dt); leggTekst(); PT.forEach(p=>p.oppdater(dt)); },
     stopp,
-    varm(){ for(const n of NAVN){ if(F[n].kan&&!F[n].kan()) continue; const v=F[n].g.visible; F[n].start(); F[n].g.visible=true; BOK.forEach(b=>b.g.visible=true); E.varmAlt(scene,cam); F[n].g.visible=v; BOK.forEach(b=>b.g.visible=false); } } };
+    async varm(){ for(const n of NAVN){ await M.pust(1); if(F[n].kan&&!F[n].kan()) continue; const v=F[n].g.visible; F[n].start(); F[n].g.visible=true; BOK.forEach(b=>b.g.visible=true); E.varmAlt(scene,cam); F[n].g.visible=v; BOK.forEach(b=>b.g.visible=false); } } };
   return api; };
 
 const RAD=Math.PI/180, clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lerp=(a,b,k)=>a+(b-a)*k, rnd=(a,b)=>a+Math.random()*(b-a), pickA=a=>a[Math.floor(Math.random()*a.length)], Q=new URLSearchParams(location.search);
@@ -408,7 +408,7 @@ async function start3d(){ const LA=window.LA0||HB.laster(HB.t("Goooo Giants!"));
   const flekk=(s)=>{ const m=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:skT,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})); m.scale.set(s,1,s); m.position.y=.012; m.renderOrder=2; S3.add(m); return m; }; const flekker=ute.slice(1).map(()=>flekk(1.7)), bsk=flekk(.5);
   /* ballen, slagsona, merket og siktet i lufta */
   /* ---------- feiringene: sjøløven hentes først når spillet er i gang ---------- */
-  const FE=lagFeiring({E,LYD,balltype:()=>M.modell("utstyr","ball"),env:()=>S3.environment}); let feirP=null; const feirKlar=()=>feirP=feirP||(async()=>{ try{ const L=["sjolove","vogn"].filter(n=>!M3D[n]).map(n=>"lib/"+n+".js"); if(L.length) await HB.hent(L); await M.last(["sjolove","vogn"]); FE.sjolove(c=>M.figur("sjolove","sjolove",{mat:{c}}),()=>M.modell("vogn","vogn")); FE.varm(); }catch(e){ console.warn("feiringene",e); feirP=null; } })();
+  const FE=lagFeiring({E,LYD,balltype:()=>M.modell("utstyr","ball"),env:()=>S3.environment}); let feirP=null; const feirKlar=()=>feirP=feirP||(async()=>{ try{ const L=["sjolove","vogn"].filter(n=>!M3D[n]).map(n=>"lib/"+n+".js"); if(L.length) await HB.hent(L); await M.last(["sjolove","vogn"]); FE.sjolove(c=>M.figur("sjolove","sjolove",{mat:{c}}),()=>M.modell("vogn","vogn")); await FE.varm(); }catch(e){ console.warn("feiringene",e); feirP=null; } })();
   const ball=M.modell("utstyr","ball"); ball.visible=false; S3.add(ball); const spin=new T.Euler();
   const ramme=(()=>{ const g=new T.PlaneGeometry(1,1), u={a:{value:0},c:{value:new T.Color(1,1,1)}}, m=new T.Mesh(g,new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,depthTest:false,toneMapped:false,vertexShader:"varying vec2 q;void main(){ q=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",fragmentShader:"uniform float a;uniform vec3 c;varying vec2 q;void main(){ vec2 e=min(q,1.-q)*vec2(.50,.66); float d=min(e.x,e.y), k=1.-smoothstep(.006,.011,d); vec2 h=q*3.; vec2 r=abs(fract(h+.5)-.5)/fwidth(h); float gr=(1.-smoothstep(.4,1.3,min(r.x,r.y)))*.22; float al=max(k*.95,max(gr,.045)); gl_FragColor=vec4(c,al*a); }"})); m.scale.set(.50,.66,1); m.position.set(0,2.65*FT,.0); m.renderOrder=6; S3.add(m); return {m,u}; })();
   const merke=(()=>{ const m=new T.Mesh(new T.RingGeometry(.045,.062,40),new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthTest:false,depthWrite:false,toneMapped:false})); m.renderOrder=7; m.visible=false; S3.add(m); return m; })();
@@ -563,7 +563,7 @@ async function start3d(){ const LA=window.LA0||HB.laster(HB.t("Goooo Giants!"));
   $("#go").onclick=start; $("#again").onclick=start; $("#quit").onclick=()=>HB.close(); $("#seeTop").onclick=()=>HB.showTop("baseball",null,$("#topStart")); E.paaStr=()=>{ hud(); };
   settLys(1); drakt(0); band("GOOOOOO GIANTS!"); hud(); LA.sett(.97);
   window.__bb={drakt,LAGN,get feirP(){return feirP;},FE,G,E,M,W,cam,steg,start,swing,contact,newPitch,lagLys,settLys,slaar,kaster,fanger,ute,loper,get snapp(){return snapp;},set snapp(v){ snapp=v; },plask,fyrverkeri,konfetti,tegn(){ E.tegn(); },batCam,LYD,resetFielders,advance,startReplay,nextInning,kajakker,jub(v){ jubMal=v; }};
-  steg(.016); await E.varm(f=>LA.sett(.95+.04*f)); E.tegn(); await LA.ferdig(); window.KLAR=1; if(!Q.has("stopp")) E.loop(dt=>steg(Math.min(.05,dt)));
+  steg(.016); await feirKlar(); await E.varm(f=>LA.sett(.95+.03*f)); await E.klar(steg); await LA.ferdig(); window.KLAR=1; if(!Q.has("stopp")) E.loop(dt=>steg(Math.min(.05,dt)));
 
 }
 

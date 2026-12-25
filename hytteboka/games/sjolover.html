@@ -2,7 +2,7 @@
 <html lang="nb">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4dH6wmK44uYG6DVpFNCiMYNMBq6vRGdpre8CcJHzz7E=' 'sha256-wEez/Dkym2ldAN9mF7D1DxZqbhbo+mJRjWzBCPXl6do='; connect-src 'self' data: blob: https://iyewfbashmquuerbcods.supabase.co; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; ">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4dH6wmK44uYG6DVpFNCiMYNMBq6vRGdpre8CcJHzz7E=' 'sha256-XThu1aiwbQkaXJ2GHuVBYq4j2mCjyOsizOGgDIYgZCU='; connect-src 'self' data: blob: https://iyewfbashmquuerbcods.supabase.co; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; ">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sjøløveorkesteret</title>
@@ -449,7 +449,7 @@ async function start3d(){ const LA=HB.laster(HB.t("Sjøløveorkesteret")), him=Q
     ringer.forEach(r=>{ if(r.t>1.6){ r.m.visible=false; return; } r.t+=dt; const u=r.t/1.6,s=r.s*(1+u*1.9); r.m.scale.set(s,s,1); r.m.material.opacity=(1-u)*(1-u)*.34; });
     nk-=dt; if(nk<0){ nk=14+Math.random()*22; if(bris&&!P.on&&!HU.on) maakeskrik(); }
     kx=M.damp(kx,(tid-peker.t<4&&!M.mobil?peker.x:Math.sin(tid*.13))*.35,2,dt); ky=M.damp(ky,(tid-peker.t<4&&!M.mobil?peker.y:0)*.12,2,dt); const zo=(P.on||F.on||HU.on)?-.35:0; dirP.z=M.damp(dirP.z||0,zo,1.2,dt); E.cam.position.set(KAM.x+kx,KAM.y+ky+Math.sin(tid*.6)*.02,KAM.z+dirP.z); E.cam.lookAt(MAAL); };
-  V.tikk=tikk; LA.sett(.9); tikk(.016); await E.varm(f=>LA.sett(.9+.08*f)); E.tegn(); await new Promise(r=>setTimeout(r,30)); if(!Q.has("stopp")) E.loop(tikk); LA.ferdig(); setTimeout(()=>{ if(!P.on&&!HU.on){ $("#hello").classList.remove("off"); ht=setTimeout(()=>$("#hello").classList.add("off"),4200); } },500);
+  V.tikk=tikk; LA.sett(.9); tikk(.016); await E.varm(f=>LA.sett(.9+.08*f)); await E.klar(tikk); if(!Q.has("stopp")) E.loop(tikk); LA.ferdig(); setTimeout(()=>{ if(!P.on&&!HU.on){ $("#hello").classList.remove("off"); ht=setTimeout(()=>$("#hello").classList.add("off"),4200); } },500);
   window.__sj={LIV,tapLion,listen,follow,SONGS,memStart,M:HU,V,E,tikk}; window.KLAR=1; }
 if(TREDE) start3d().catch(e=>{ console.error(e.message,e.stack); window.FEIL=e.message; setTimeout(()=>{ if(!window.__sj) location.replace("sjolover-2d.html"+location.search); },1200); });
 

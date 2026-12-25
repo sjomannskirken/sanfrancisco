@@ -2,7 +2,7 @@
 <html lang="nb" data-look="a">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9zDVafNx0norIjvxWPWWjtUZ9TmIaOD6Ja7b7HR8lGg='; connect-src https://iyewfbashmquuerbcods.supabase.co blob:; img-src 'self' data: blob: https://iyewfbashmquuerbcods.supabase.co; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; ">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w/F3IJP2TvUlukNlfc58TffR3X5Dh/PWgCp3KGlTb1Q='; connect-src https://iyewfbashmquuerbcods.supabase.co blob:; img-src 'self' data: blob: https://iyewfbashmquuerbcods.supabase.co; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; ">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hytteboka · Sjømannskirken i San Francisco</title>
@@ -1664,6 +1664,31 @@ html[data-look="a"] .entry.side.bare .who.lang{font-size:clamp(1.4rem,4.6vw,2.15
 .entry.side.bare .from{justify-content:center}
 .entry.side.bare .bunn{display:none}
 .entry.side.bare .eier{justify-content:center}
+
+/* ===== Mobil: himmelen går helt opp bak klokka og veien helt ned bak Safari-knappene =====
+   Safari på iPhone farger feltene oppe og nede etter bakgrunnen til faste elementer ytterst på siden.
+   #kantT og #kantB er slike striper. Fargene settes av kanter() ut fra tid på døgnet og hva som er åpent. */
+.kant{position:fixed;left:0;right:0;height:6px;z-index:110;pointer-events:none;display:none}
+#kantT{top:0;background-color:var(--kT)}#kantB{bottom:0;background-color:var(--kB)}
+@media (max-width:760px),(max-height:520px){
+  .kant{display:block}
+  .modal:not(.open){visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+  html{background:linear-gradient(var(--kT) 50%,var(--kB) 50%) var(--kB)}
+  body{background:none}
+  /* toningen ligger i selve scenen, så den aldri legger seg over knapper og tekst */
+  .scenebox::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(var(--sT),transparent) top/100% 58px no-repeat,linear-gradient(transparent,var(--sB)) bottom/100% 46px no-repeat}
+  body.kant-ark .kant{height:4px}
+  body.reading .desk{background:linear-gradient(180deg,rgba(8,16,34,0),rgba(8,16,34,.2) 90px,rgba(8,16,34,.42))}
+  body.gaming .kant{display:none}
+  /* innflygingen bruker bare flytting og toning, som telefonen gjør uten hjelp fra siden, så den er jevn selv om spillet laster */
+  .gb-in{border-radius:0;transition:transform .5s cubic-bezier(.2,.9,.2,1),opacity .3s;will-change:transform,opacity}
+  .gamebox{transition:none}
+  /* når spillet dekker alt, trenger ikke telefonen å tegne siden bak */
+  body.spillfullt .scenebox,body.spillfullt .desk,body.spillfullt .hero-copy{visibility:hidden}
+  .gamebox.on{background:var(--kS,#0b2440)}
+  .hero-copy .eyebrow{font-size:clamp(.56rem,2.75vw,.76rem);letter-spacing:.07em;white-space:nowrap}
+  .hero-copy .eyebrow i{display:none}
+}
 </style>
 </head>
 <body data-layout="a">
@@ -1723,6 +1748,7 @@ html[data-look="a"] .entry.side.bare .who.lang{font-size:clamp(1.4rem,4.6vw,2.15
   <button class="tbtn pri" data-act="write"><svg><use href="#i-pen"/></svg><span class="lbl">Skriv i boka</span><span class="lbs">Skriv</span></button>
 </header>
 
+<div class="kant" id="kantT" aria-hidden="true"></div><div class="kant" id="kantB" aria-hidden="true"></div>
 <main>
 <section class="hero" id="hero" data-t="day">
   <div class="scenebox">
@@ -2098,6 +2124,7 @@ html[data-look="a"] .entry.side.bare .who.lang{font-size:clamp(1.4rem,4.6vw,2.15
 setInterval(()=>{ if(document.hidden) return; if((innerWidth<=900 && document.body.classList.contains("reading"))||document.body.classList.contains("gaming")) return; const a=(performance.now()/40000*360)%360;
   document.querySelectorAll(".fwr").forEach(g=>g.setAttribute("transform",`rotate(${a.toFixed(2)})`)); document.querySelectorAll(".fwc").forEach(g=>g.setAttribute("transform",`rotate(${(-a).toFixed(2)})`)); },85);
 /* Ytelse: scenen hviler når boka dekker den på mobil og når fanen er skjult; små figurer oppdateres med 30 bilder/s */
+const iSpill=()=>document.body.classList.contains("gaming");   // scenen hviler helt mens et spill er åpent
 const sceneRAF=(f,half)=>{ if(document.hidden) return setTimeout(()=>sceneRAF(f,half),400);
   if((innerWidth<=900 && document.body.classList.contains("reading"))||document.body.classList.contains("gaming")) return setTimeout(()=>requestAnimationFrame(f),450);
   return half ? requestAnimationFrame(()=>requestAnimationFrame(f)) : requestAnimationFrame(f); };
@@ -3727,7 +3754,7 @@ let VR0=1516; const PAN={x:null,a:0,b:0,min:0,tgt:0,hold:0,on:false,drag:false,s
 function panLoop(){ if(PAN.raf||!PAN.on) return; PAN.lt=performance.now(); PAN.raf=requestAnimationFrame(panStep); }
 function panStep(now){ PAN.raf=0; if(!PAN.on) return; const dt=Math.min(.1,(now-PAN.lt)/1000); PAN.lt=now;
   const reading=document.body.classList.contains("reading");
-  if(!PAN.drag && !reading && !document.hidden){
+  if(!PAN.drag && !reading && !document.hidden && !iSpill()){
     if(PAN.idle>0){ PAN.idle-=dt; PAN.x+=PAN.v*dt; PAN.v*=Math.pow(.04,dt); }
     else if(PAN.hold>0 || matchMedia("(prefers-reduced-motion: reduce)").matches) PAN.hold-=dt; // redusert bevegelse: ingen automatisk gliding, bare dra med fingeren
     // Elias: bildet blir stående der man slipper det (ingen gliding tilbake)
@@ -3876,7 +3903,7 @@ $("#cover").addEventListener("click",()=>{});
   const draw=s=>s.g.setAttribute("transform",`translate(${s.x.toFixed(1)} ${s.y}) scale(${(s.f*s.sc).toFixed(3)} ${s.sc}) translate(${(-s.w/2).toFixed(1)} 0)`);
   let last=performance.now();
   const step=now=>{ const dt=Math.min(.1,(now-last)/1000); last=now;
-    if(!document.hidden && (innerWidth>900 || !document.body.classList.contains("reading"))) for(const s of ships){
+    if(!document.hidden && !iSpill() && (innerWidth>900 || !document.body.classList.contains("reading"))) for(const s of ships){
       if(s.through){ s.x+=s.v*dt; if(s.x>1150) s.x=-320; draw(s); continue; }
       if(s.state==="in"){ const left=s.stop-s.x; s.x+=s.v*dt*Math.max(.12,Math.min(1,left/70)); if(left<1.5){ s.x=s.stop; s.state="dock"; s.t=3+Math.random()*6; } }
       else if(s.state==="dock"){ s.t-=dt; if(s.t<=0){ s.state="fade"; s.t=1; } }
@@ -3988,7 +4015,7 @@ $("#cover").addEventListener("click",()=>{});
   for(let i=0;i<N;i++){ const g=mk("g",{}); g.innerHTML=fig(COL[i%COL.length],SKIN[(i*2)%SKIN.length],HAIR[(i*3)%HAIR.length],i%3===0,i%10===1||i%10===4||i%10===7); layer.append(g); const q={g,ph:Math.random()*6}; spawn(q,true); W.push(q); }
   let last=performance.now();
   const step=now=>{ const dt=Math.min(.1,(now-last)/1000); last=now;
-    if(!document.hidden && (innerWidth>900 || !document.body.classList.contains("reading"))) for(const q of W){ let x=q.x,y,sc=2.1,mv=true,dir=q.dir;
+    if(!document.hidden && !iSpill() && (innerWidth>900 || !document.body.classList.contains("reading"))) for(const q of W){ let x=q.x,y,sc=2.1,mv=true,dir=q.dir;
       if(q.mode==="walk"){ q.x+=q.dir*q.v*dt*(q.dir*((top(q.x+1)-top(q.x-1))/2)<0?.8:1);
         if(q.church && !q.done && Math.abs(q.x-X1)<2){ q.mode="up"; q.t=0; }
         const [a,b]=range(); if(q.x<a-30||q.x>b+30) spawn(q,false);
@@ -4030,7 +4057,7 @@ $("#cover").addEventListener("click",()=>{});
   const reset=()=>{ const R=window.__vehRange, a=R?Math.max(760,R[0]+120):760; st={scoot:build(),x:a-60,dir:1,v:95,mode:"up",give:1080+Math.random()*200,t:0,rot:0,ph:0}; g.style.opacity=1; };
   reset(); let last=performance.now();
   const step=now=>{ const dt=Math.min(.1,(now-last)/1000); last=now;
-    if(!document.hidden && (innerWidth>900 || !document.body.classList.contains("reading"))){
+    if(!document.hidden && !iSpill() && (innerWidth>900 || !document.body.classList.contains("reading"))){
       const q=st; const sl=(top(q.x+1)-top(q.x-1))/2;
       if(q.mode==="up"){ const steep=-sl; const want=q.x<880?95:Math.max(0,55-(q.x-880)*.13); q.v+= (want-q.v)*Math.min(1,dt*1.5); q.x+=q.v*dt;
         if(q.x>q.give || (q.x>900 && q.v<6)){ q.mode="stop"; q.t=1.4+Math.random(); } }
@@ -4065,7 +4092,7 @@ $("#cover").addEventListener("click",()=>{});
     P.push({g,mode:"pier",pr,x:pr.tip+8+Math.random()*(pr.root-pr.tip-16),v:(Math.random()<.4?0:(Math.random()<.5?-1:1)*(4+Math.random()*5))*pr.sc,ph:Math.random()*6}); } }
   let last=performance.now();
   const step=now=>{ const dt=Math.min(.1,(now-last)/1000); last=now;
-    const run=!document.hidden && (innerWidth>900 || !document.body.classList.contains("reading"));
+    const run=!document.hidden && !iSpill() && (innerWidth>900 || !document.body.classList.contains("reading"));
     if(run) for(const q of P){ let x,y,sc,mv=q.v!==0;
       if(q.mode==="bw"){ q.t+=q.v*dt; if(q.t>.97||q.t<.02){ q.v*=-1; q.t=Math.max(.02,Math.min(.97,q.t)); } const p=BW.S(q.t); sc=1-.62*q.t; x=p[0]-BW.Wd(q.t)*q.u; y=p[1]-1; }
       else { const pr=q.pr; q.x+=q.v*dt; if(q.x<pr.tip+6||q.x>pr.root-6){ q.v*=-1; q.x=Math.max(pr.tip+6,Math.min(pr.root-6,q.x)); } sc=pr.sc; x=q.x; y=pr.y-pr.th*.5; }
@@ -4130,14 +4157,14 @@ $("#cover").addEventListener("click",()=>{});
 
 /* ---------- Spillene bak vinduene i kirken ---------- */
 (()=>{
-  const box=$("#gamebox"), fr=$("#gameframe"); let openWin=null;
+  const box=$("#gamebox"), fr=$("#gameframe"); let openWin=null, fullt=0;
   const open=(k,src)=>{
     const r=src?src.getBoundingClientRect():null; openWin=src;
     if(r){ box.style.setProperty("--ox",(r.left+r.width/2)+"px"); box.style.setProperty("--oy",(r.top+r.height/2)+"px"); }
-    fr.src="games/"+k+".html"+(k==="geo"&&CONFIG.googleMapsKey?"?gkey="+encodeURIComponent(CONFIG.googleMapsKey):""); box.hidden=false; document.body.classList.add("gaming");
+    fr.src="games/"+k+".html"+(k==="geo"&&CONFIG.googleMapsKey?"?gkey="+encodeURIComponent(CONFIG.googleMapsKey):""); box.hidden=false; document.body.classList.add("gaming"); const sv=$("#scene"); if(sv.pauseAnimations) sv.pauseAnimations(); clearTimeout(fullt); fullt=setTimeout(()=>document.body.classList.add("spillfullt"),700);
     requestAnimationFrame(()=>box.classList.add("on")); setTimeout(()=>{ try{ fr.focus(); }catch(_){} },500);
   };
-  const close=()=>{ if(box.hidden) return; box.classList.remove("on"); document.body.classList.remove("gaming"); setTimeout(()=>{ box.hidden=true; fr.src="about:blank"; },420); if(openWin) try{ openWin.focus({preventScroll:true}); }catch(_){} };
+  const close=()=>{ if(box.hidden) return; box.classList.remove("on"); clearTimeout(fullt); document.body.classList.remove("gaming","spillfullt"); { const sv=$("#scene"); if(sv.unpauseAnimations) sv.unpauseAnimations(); } setTimeout(()=>{ box.hidden=true; fr.src="about:blank"; },420); if(openWin) try{ openWin.focus({preventScroll:true}); }catch(_){} };
   document.querySelectorAll(".gwin").forEach(w=>{
     const go=e=>{ e.stopPropagation(); e.preventDefault(); open(w.dataset.game,w); };
     w.addEventListener("click",go); w.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" ") go(e); });
@@ -4155,6 +4182,27 @@ $("#cover").addEventListener("click",()=>{});
   document.addEventListener("click",e=>{ if(!gm.hidden && !e.target.closest("#gameMenu")) gmClose(); },true);
   addEventListener("keydown",e=>{ if(e.key==="Escape" && !gm.hidden) gmClose(); });
 })();
+/* ---------- Kantene oppe og nede på mobil (feltene bak klokka og Safari-knappene) ---------- */
+const kanter=(()=>{
+  const tall=c=>{ c=c.trim(); if(c[0]==="#"){ if(c.length===4) c="#"+[...c.slice(1)].map(x=>x+x).join(""); return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16)); } return (c.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number); };
+  const over=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k), rgb=a=>`rgb(${a.map(Math.round).join(",")})`;
+  let sist="", vent=0;
+  const sett=()=>{ vent=0; const hs=getComputedStyle($("#hero")), v=k=>tall(hs.getPropertyValue(k)), kl=document.body.classList;
+    // himmelens farge akkurat i overkanten av utsnittet (samme overgang som #gsky)
+    const vb=$("#scene").viewBox.baseVal, f=Math.max(0,Math.min(1,(vb.y+520)/1230)); let T=f<.62?over(v("--sky1"),v("--sky2"),f/.62):over(v("--sky2"),v("--sky3"),(f-.62)/.38), B=[154,148,139];
+    const sT=rgb(T), sB=rgb(B);   // selve scenen, uten lag over
+    const ark=document.querySelector(".modal.open"), smal=innerWidth<=760;
+    if(kl.contains("reading")) B=smal?[253,251,246]:over(B,[8,16,34],.42);
+    if(ark){ T=over(T,[9,17,33],.55); B=smal?[253,251,246]:over(B,[9,17,33],.55); }
+    if(kl.contains("calopen")){ T=over(T,[0,20,40],.35); B=[251,248,241]; }
+    if($("#lb").classList.contains("open")) T=B=[7,12,23];
+    kl.toggle("kant-ark",!!ark||kl.contains("calopen")||$("#lb").classList.contains("open"));
+    const n=rgb(T)+rgb(B)+sT; if(n===sist) return; sist=n; const d=document.documentElement.style; d.setProperty("--sT",sT); d.setProperty("--sB",sB); d.setProperty("--kT",rgb(T)); d.setProperty("--kB",rgb(B));
+    // Safari ser ikke alltid at fargen er byttet mens siden står stille. En ny stripe får den til å se på nytt
+    ["kantT","kantB"].forEach(id=>{ const a=$("#"+id); a.replaceWith(a.cloneNode(false)); }); };
+  return ()=>{ if(!vent) vent=requestAnimationFrame(sett); };
+})();
+{ const o=new MutationObserver(kanter), a={attributes:true,attributeFilter:["class","data-t"]}; [document.body,$("#hero"),$("#lb"),...document.querySelectorAll(".modal")].forEach(e=>o.observe(e,a)); addEventListener("resize",()=>setTimeout(kanter,60)); kanter(); }
 </script>
 </body>
 </html>

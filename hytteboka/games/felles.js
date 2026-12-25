@@ -131,5 +131,18 @@ HB.laster = (tittel,mk)=>{ mk=mk||HB.maskot; const ro=matchMedia("(prefers-reduc
   d.addEventListener("animationiteration",e=>{ if(e.target.classList.contains("takt")) slag(); });
   const ur=setInterval(()=>{ const t=na(); if(t-sist>T*1.7/(klar?2.4:1)) slag(); if(!klar&&v>.05){ const r=Math.max(.35,Math.min(2.2,1+(v-der())*2.2)); AN.forEach(a=>{ if(a.updatePlaybackRate) a.updatePlaybackRate(r); }); } },200);
   return { sett(f){ v=Math.max(v,f); }, feil(){ clearInterval(ur); p.textContent=HB.t("Noe gikk galt under lastingen."); }, ferdig(){ if(klar) return lofte; klar=1; try{ localStorage.setItem(nok,Math.min(20,na()-t0).toFixed(1)); }catch(_){} const a=der(); AN.forEach((x,i)=>{ x.cancel(); }); [bi,ii].forEach((e,i)=>e.animate(KF(a,1)[i],{duration:650,easing:"cubic-bezier(.3,.7,.3,1)",fill:"both"})); if(!V.styr&&n>(mk.rest||2)){ n=mk.rest||2; } if(mk.hopp) d.addEventListener("click",()=>{ if(!ute) V.hoppover?V.hoppover(slutt):slutt(); }); if(filmslutt) setTimeout(slutt,0); d.classList.add("lastet"); V.fart(2.4); return lofte=new Promise(j=>{ ferdigF=j; if(ro) slutt(); }); } }; };
-HB.hent = (filer,fr)=>new Promise((ja,nei)=>{ let n=0; if(!filer.length) return ja(); filer.forEach(f=>{ const s=document.createElement("script"); s.src=f; s.async=false; s.onload=()=>{ n++; fr&&fr(n/filer.length); if(n===filer.length) ja(); }; s.onerror=()=>nei(new Error("fikk ikke "+f)); document.head.appendChild(s); }); });
+/* Modellpakkene er store. De hentes og pakkes ut i en egen tråd, så verken lasteskjermen eller spillet hakker imens.
+   Går ikke det (for eksempel når siden er åpnet rett fra en mappe), hentes de som vanlige skript. */
+const traad=(()=>{ let W=null, nr=0; const V={};
+  const kode=()=>{ const b64=s=>{ if(Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const b=atob(s),n=b.length,a=new Uint8Array(n); for(let i=0;i<n;i++) a[i]=b.charCodeAt(i); return a; };
+    onmessage=async e=>{ const {id,u}=e.data; try{ const r=await fetch(u); if(!r.ok) throw new Error("status "+r.status); const s=await r.text(), i=s.indexOf(']='), k=JSON.parse(s.slice(s.lastIndexOf('[',i)+1,i)), P=JSON.parse(s.slice(i+2).trim().replace(/;$/,"")), flytt=[];
+      if(P.b){ P.b=b64(P.b).buffer; flytt.push(P.b); } for(const n in P.tex||{}){ const t=P.tex[n], c=t.u.indexOf(","); t.u=await createImageBitmap(new Blob([b64(t.u.slice(c+1))],{type:t.u.slice(5,c).split(";")[0]}),{premultiplyAlpha:"none",colorSpaceConversion:"none"}); flytt.push(t.u); }
+      postMessage({id,k,P},flytt); }catch(f){ postMessage({id,feil:String(f)}); } }; };
+  const av=()=>{ W=false; for(const i in V){ V[i][1](new Error("tråd")); delete V[i]; } };
+  return f=>new Promise((ja,nei)=>{ if(W===null) try{ if(!/^http/.test(location.protocol)||typeof createImageBitmap!=="function") throw 0; W=new Worker(URL.createObjectURL(new Blob(["("+kode+")()"],{type:"text/javascript"}))); W.onerror=av; W.onmessage=e=>{ const d=e.data, v=V[d.id]; if(!v) return; delete V[d.id]; d.feil?v[1](new Error(d.feil)):v[0](d); }; }catch(_){ W=false; }
+    if(!W) return nei(new Error("uten tråd")); V[++nr]=[ja,nei]; W.postMessage({id:nr,u:new URL(f,location.href).href}); }); })();
+const iTraad=f=>/^lib\/(?!motor|himmel)/.test(f);
+HB.hent = async(filer,fr)=>{ let n=0; const ett=()=>{ n++; fr&&fr(n/filer.length); }; const M3=window.M3D=window.M3D||{};
+  await Promise.all([...filer.filter(iTraad).map(f=>traad(f).then(d=>{ if(!M3[d.k]) M3[d.k]=d.P; ett(); },()=>skript([f]).then(ett))),...(filer.some(f=>!iTraad(f))?[skript(filer.filter(f=>!iTraad(f)),ett)]:[])]); };
+const skript = (filer,fr)=>new Promise((ja,nei)=>{ let n=0; if(!filer.length) return ja(); filer.forEach(f=>{ const s=document.createElement("script"); s.src=f; s.async=false; s.onload=()=>{ n++; fr&&fr(); if(n===filer.length) ja(); }; s.onerror=()=>nei(new Error("fikk ikke "+f)); document.head.appendChild(s); }); });
 })();
