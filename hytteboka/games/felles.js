@@ -29,7 +29,13 @@ HB.addTr({
 
 /* ---------- lyd (Web Audio, ingen filer) ---------- */
 let AC=null;
-HB.audio = ()=>{ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(_){ AC=null; } } if(AC && AC.state==="suspended") AC.resume(); return AC; };
+/* Lyd på iPhone: uten «playback» demper telefonen all lyd herfra når den står på lydløs. Etter låst skjerm, anrop eller bytte av app
+   kan lyden også stå som «interrupted», så den vekkes på nytt ved neste trykk. touchend og click er med fordi pointerdown ikke teller som trykk på iPhone. */
+const lydPaa=hent=>{ const vekk=()=>{ try{ if(navigator.audioSession&&navigator.audioSession.type!=="playback") navigator.audioSession.type="playback"; }catch(_){} const a=hent(); if(a&&a.state!=="running"&&a.state!=="closed"){ const l=a.resume(); l&&l.catch&&l.catch(()=>{}); } };
+  ["pointerdown","touchend","click","keydown"].forEach(n=>addEventListener(n,vekk,{capture:true,passive:true}));
+  document.addEventListener("visibilitychange",()=>{ const a=hent(); if(!a||a.state==="closed") return; const l=document.hidden?a.suspend():a.resume(); l&&l.catch&&l.catch(()=>{}); }); };
+lydPaa(()=>AC);
+HB.audio = ()=>{ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(_){ AC=null; } } if(AC && AC.state!=="running" && !document.hidden){ const l=AC.resume(); l&&l.catch&&l.catch(()=>{}); } return AC; };
 /* felles utgang: litt romklang og en myk begrenser, så alt høres ut som det er i samme rom */
 HB.ut = ()=>{ const a=HB.audio(); if(!a) return null; if(!a._ut){ const inn=a.createGain(), k=a.createDynamicsCompressor(), rom=a.createConvolver(), rg=a.createGain(), n=Math.floor(a.sampleRate*1.5), b=a.createBuffer(2,n,a.sampleRate); for(let c=0;c<2;c++){ const d=b.getChannelData(c); let l=0; for(let i=0;i<n;i++){ const t=i/n, w=Math.random()*2-1; l+=(w-l)*(.55-.42*t); d[i]=l*Math.pow(1-t,3.2)*(i<600?i/600:1); } } rom.buffer=b; rg.gain.value=.55; k.threshold.value=-14; k.ratio.value=5; k.attack.value=.004; k.release.value=.18; inn.connect(k); inn.connect(rom); rom.connect(rg).connect(k); k.connect(a.destination); a._ut=inn; } return a._ut; };
 HB.muted = localStorage.getItem("hb-mute")==="1";

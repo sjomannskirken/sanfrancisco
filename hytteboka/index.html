@@ -2,7 +2,7 @@
 <html lang="nb" data-look="a">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w/F3IJP2TvUlukNlfc58TffR3X5Dh/PWgCp3KGlTb1Q='; connect-src https://iyewfbashmquuerbcods.supabase.co blob:; img-src 'self' data: blob: https://iyewfbashmquuerbcods.supabase.co; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; ">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+wAqgjWaiQOxf2bHb9EcUzgSBizOrzJ2DKVlGhwJe2A='; connect-src https://iyewfbashmquuerbcods.supabase.co blob:; img-src 'self' data: blob: https://iyewfbashmquuerbcods.supabase.co; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; ">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hytteboka · Sjømannskirken i San Francisco</title>
@@ -3705,11 +3705,16 @@ const mk=(t,a)=>{ const el=document.createElementNS(svgNS,t); for(const k in a) 
 })();
 
 // lyd (WebAudio) – start ved første trykk
-let AC=null; const ac=()=> AC || (AC = new (window.AudioContext||window.webkitAudioContext)());
-function pluck(f){ try{ const c=ac(); if(c.state==="suspended") c.resume(); const t=c.currentTime; const o=c.createOscillator(), o2=c.createOscillator(), g=c.createGain();
+/* Lyd på iPhone: uten «playback» demper telefonen all lyd herfra når den står på lydløs. Etter låst skjerm, anrop eller bytte av app
+   kan lyden også stå som «interrupted», så den vekkes på nytt ved neste trykk. touchend og click er med fordi pointerdown ikke teller som trykk på iPhone. */
+const lydPaa=hent=>{ const vekk=()=>{ try{ if(navigator.audioSession&&navigator.audioSession.type!=="playback") navigator.audioSession.type="playback"; }catch(_){} const a=hent(); if(a&&a.state!=="running"&&a.state!=="closed"){ const l=a.resume(); l&&l.catch&&l.catch(()=>{}); } };
+  ["pointerdown","touchend","click","keydown"].forEach(n=>addEventListener(n,vekk,{capture:true,passive:true}));
+  document.addEventListener("visibilitychange",()=>{ const a=hent(); if(!a||a.state==="closed") return; const l=document.hidden?a.suspend():a.resume(); l&&l.catch&&l.catch(()=>{}); }); };
+let AC=null; lydPaa(()=>AC); const ac=()=> AC || (AC = new (window.AudioContext||window.webkitAudioContext)());
+function pluck(f){ try{ const c=ac(); if(c.state!=="running") c.resume(); const t=c.currentTime; const o=c.createOscillator(), o2=c.createOscillator(), g=c.createGain();
   o.type="triangle"; o.frequency.value=f; o2.type="sine"; o2.frequency.value=f*2; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.18,t+.005); g.gain.exponentialRampToValueAtTime(.0008,t+1.6);
   o.connect(g); o2.connect(g); g.connect(c.destination); o.start(t); o2.start(t); o.stop(t+1.7); o2.stop(t+1.7);}catch(_){} }
-function bell(){ try{ const c=ac(); if(c.state==="suspended") c.resume(); [0,.28].forEach(d=>{ const t=c.currentTime+d; [1318,2637,3950].forEach((f,i)=>{ const o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.12/(i+1),t+.004); g.gain.exponentialRampToValueAtTime(.0005,t+.9); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+1); }); }); }catch(_){} }
+function bell(){ try{ const c=ac(); if(c.state!=="running") c.resume(); [0,.28].forEach(d=>{ const t=c.currentTime+d; [1318,2637,3950].forEach((f,i)=>{ const o=c.createOscillator(), g=c.createGain(); o.type="sine"; o.frequency.value=f; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.12/(i+1),t+.004); g.gain.exponentialRampToValueAtTime(.0005,t+.9); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+1); }); }); }catch(_){} }
 let audioOK=false; document.addEventListener("pointerdown",()=>{ audioOK=true; },{once:true});
 const NOTE_SCALE=[392,440,493.9,587.3,659.3,784,880,987.8,1174.7,1318.5];
 function ping(g){ g.classList.add("ping"); setTimeout(()=>g.classList.remove("ping"),350); const i=+g.dataset.n; if(audioOK) pluck(NOTE_SCALE[i%NOTE_SCALE.length]*(i<NOTE_SCALE.length?.5:1)); }
