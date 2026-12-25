@@ -2,7 +2,7 @@
 <html lang="nb" data-look="a">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mRF8/bsKpWbZb7B59qNMFsp3ZpTJSRqukKtsgJMmxYk='; connect-src https://iyewfbashmquuerbcods.supabase.co blob:; img-src 'self' data: blob: https://iyewfbashmquuerbcods.supabase.co; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; ">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9zDVafNx0norIjvxWPWWjtUZ9TmIaOD6Ja7b7HR8lGg='; connect-src https://iyewfbashmquuerbcods.supabase.co blob:; img-src 'self' data: blob: https://iyewfbashmquuerbcods.supabase.co; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; ">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hytteboka · Sjømannskirken i San Francisco</title>
@@ -2984,10 +2984,10 @@ function renderDay(newId){
   [sp.li-2,sp.li-1,sp.ri+1,sp.ri+2].forEach(i=>(sp.P[i]?.e?.photos||[]).slice(0,4).forEach(u=>{ new Image().src=u; }));
 }
 /* ---------- Linja under boka: bla, dra i tid, årstall ---------- */
-const DK={P:[],min:0,max:1};
+const DK={P:[],min:0,max:1,drar:false};
 function renderDock(prev,next,sp){
   $("#dkPrev").disabled=!prev; $("#dkPrev").dataset.pos=prev||""; $("#dkNext").disabled=!next; $("#dkNext").dataset.pos=next||"";
-  const n=sp.P.length; DK.P=sp.P; DK.max=n-1; DK.min=(n-1)%2; const r=$("#dkR"); r.min=DK.min; r.max=DK.max; r.value=sp.ri; r.disabled=DK.max<=DK.min; r.setAttribute("aria-valuetext",longDate(sp.R.day));
+  const n=sp.P.length; DK.P=sp.P; DK.max=n-1; DK.min=(n-1)%2; const r=$("#dkR"); r.min=DK.min; r.max=DK.max; r.step=2; if(!DK.drar) r.value=sp.ri; /* knotten flyttes ikke mens noen holder i den */ r.disabled=DK.max<=DK.min; r.setAttribute("aria-valuetext",longDate(sp.R.day));
   DK.aar=sp.R.day.slice(0,4); dockFyll(); dockAar();
 }
 const dockDel=v=>DK.max>DK.min?clamp01((v-DK.min)/(DK.max-DK.min)):1;
@@ -2997,8 +2997,8 @@ function dockAar(){ const b=$("#dkYr"), W=b.clientWidth; if(!W||!DK.P.length) re
   for(const [y,i] of [...forste].reverse()){ const x=Math.min(W-18,Math.max(18,12+(W-24)*dockDel(i))); if(hoyre-x<44) continue; hoyre=x; ut.push(`<button data-pos="${esc(DK.P[i].key)}" style="left:${x.toFixed(1)}px" aria-pressed="${y===DK.aar}" data-notr>${y}</button>`); }
   b.innerHTML=ut.reverse().join(""); }
 (()=>{ const r=$("#dkR"), tip=$("#dkTip"); let skjul=0;
-  r.addEventListener("input",()=>{ dockFyll(); const p=DK.P[+r.value]; if(!p) return; tip.hidden=false; tip.innerHTML=`${esc(longDate(p.day))}${p.e?`<b>${esc(p.e.name)}</b>`:""}`; const W=r.clientWidth, h=tip.offsetWidth/2, x=12+(W-24)*dockDel(+r.value); tip.style.left=Math.min(W-h+40,Math.max(h-40,x))+"px"; clearTimeout(skjul); skjul=setTimeout(()=>tip.hidden=true,1600); });
-  r.addEventListener("change",()=>{ clearTimeout(skjul); tip.hidden=true; const p=DK.P[+r.value]; if(p) goPos(p.key); });
+  r.addEventListener("input",()=>{ DK.drar=true; dockFyll(); const p=DK.P[+r.value]; if(!p) return; tip.hidden=false; tip.innerHTML=`${esc(longDate(p.day))}${p.e?`<b>${esc(p.e.name)}</b>`:""}`; const W=r.clientWidth, h=tip.offsetWidth/2, x=12+(W-24)*dockDel(+r.value); tip.style.left=Math.min(W-h+40,Math.max(h-40,x))+"px"; clearTimeout(skjul); skjul=setTimeout(()=>tip.hidden=true,1600); });
+  r.addEventListener("change",()=>{ DK.drar=false; clearTimeout(skjul); tip.hidden=true; const p=DK.P[+r.value]; if(p&&(TURN.busy||+r.value!==spreadDays().ri)) goPos(p.key); });
 })();
 /* ---------- Lesevinduet: hele hilsenen i stor skrift ---------- */
 let LES="";
@@ -3038,21 +3038,24 @@ const TURN={busy:null, reduce:matchMedia("(prefers-reduced-motion: reduce)").mat
 const easeOut=u=>1-Math.pow(1-u,3), easeIO=u=>-(Math.cos(Math.PI*u)-1)/2; // rolig, jevn sinuskurve
 const clamp01=x=>x<0?0:x>1?1:x, mix=(a,b,k)=>a+(b-a)*k, glatt=(a,b,x)=>{ x=clamp01((x-a)/(b-a)); return x*x*(3-2*x); };
 function tsnap(el){ const c=el.cloneNode(true); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(x=>{ if(!x.closest("svg")) x.removeAttribute("id"); }); c.scrollTop=0; return c; }
-function tplace(el,pg){ el.style.left=pg.offsetLeft+"px"; el.style.top=pg.offsetTop+"px"; el.style.width=pg.offsetWidth+"px"; el.style.height=pg.offsetHeight+"px"; }
+/* Sidene er ofte 422,4 px brede. offsetWidth runder av, og da hopper hele siden et hakk når arket legges på og tas bort. Derfor eksakte mål */
+const maal=el=>{ const c=getComputedStyle(el); return [parseFloat(c.width)||el.offsetWidth, parseFloat(c.height)||el.offsetHeight]; };
+const sideX=pg=>pg===RIGHT&&RIGHT.offsetLeft?maal(LEFT)[0]:pg.offsetLeft;
+function tplace(el,pg){ const [w,h]=maal(pg); el.style.left=sideX(pg)+"px"; el.style.top=pg.offsetTop+"px"; el.style.width=w+"px"; el.style.height=h+"px"; }
 /* Buen: q er hvor langt bladet er vendt (0 = ligger til høyre, 1 = til venstre). Ytterkanten løftes først, henger etter i lufta og legger seg sist */
 function bladVinkler(q,n,fart,ut){ const s=Math.sin(2*Math.PI*q), m=Math.sin(Math.PI*q); for(let i=0;i<n;i++){ const u=(i+.5)/n; ut[i]=Math.PI*clamp01(q+.37*(u-.5)*s-fart*.20*(u-.25)*m); } return ut; }
 /* legger strimlene etter hverandre langs buen, og gir ut hvor ytterkanten er */
 function leggStrimler(S,A,w){ let x=0,z=0; for(let i=0;i<S.length;i++){ const a=A[i]; S[i].style.transform=`translate3d(${x.toFixed(2)}px,0,${z.toFixed(2)}px) rotateY(${(-a*57.29578).toFixed(2)}deg)`; x+=Math.cos(a)*w; z+=Math.sin(a)*w; } return [x,z]; }
 const LYSX=.42, LYSZ=.907, mork=(a,bak)=>{ const l=(LYSX*Math.sin(a)+LYSZ*Math.cos(a))*(bak?-1:1); return Math.max(0,Math.min(.46,(LYSZ-l)*.34)); };
 function beginTurn(dir,key,opts={}){
-  const book=$("#book"), lag=$("#bkTurn"); const oldL=tsnap(LEFT), oldR=tsnap(RIGHT); const sL=LEFT.scrollTop, sR=RIGHT.scrollTop; const prevPos=S.pos;
-  applyPos(key,{...opts,nohash:true});
-  const newL=tsnap(LEFT), newR=tsnap(RIGHT), N=dir==="next", W=RIGHT.offsetWidth, H=RIGHT.offsetHeight;
+  const book=$("#book"), lag=$("#bkTurn"); const oldL=tsnap(LEFT), oldR=tsnap(RIGHT); const sL=LEFT.scrollTop, sR=RIGHT.scrollTop; const prevPos=S.pos, fra=STABEL.f;
+  applyPos(key,{...opts,nohash:true}); const til=STABEL.f, voks=Math.abs(til-fra)>.01; if(voks) settStabel(fra,1);
+  const newL=tsnap(LEFT), newR=tsnap(RIGHT), N=dir==="next", [W,H]=maal(RIGHT);
   const el=c=>{ const d=document.createElement("div"); d.className=c; return d; };
   const under=el("tunder"), cover=el("tcover"), cast=el("tcast"), leaf=el("tleaf"); under.innerHTML=cast.innerHTML="<i></i>";
   tplace(under,RIGHT); tplace(cast,LEFT); tplace(cover,N?LEFT:RIGHT); cover.append(N?oldL:oldR); book.append(under,cover,cast); (N?oldL:oldR).scrollTop=N?sL:sR;
   if(!N) under.style.zIndex=20; else cast.style.zIndex=20;
-  leaf.style.left=RIGHT.offsetLeft+"px"; leaf.style.top=RIGHT.offsetTop+"px"; leaf.style.height=H+"px"; leaf.style.width=W+"px";
+  leaf.style.left=sideX(RIGHT)+"px"; leaf.style.top=RIGHT.offsetTop+"px"; leaf.style.height=H+"px"; leaf.style.width=W+"px";
   const A=N?oldR:newR, B=N?newL:oldL, n=innerWidth<900?9:14, w=W/n, ST=[], SK=[], rull=[];
   for(let i=0;i<n;i++){ const s=el("ts"+(i===n-1?" last":"")); s.style.width=(w+(i<n-1?.7:0)).toFixed(2)+"px"; const f=[["a",A,-i*w],["b",B,-(W-(i+1)*w)+(i<n-1?.7:0)]].map(([k,kilde,x])=>{ const d=el("tf "+k), c=i===0?kilde:kilde.cloneNode(true); c.style.width=W+"px"; c.style.left=x.toFixed(2)+"px"; const v=document.createElement("u"), h=document.createElement("u"); v.className="v"; h.className="h"; d.append(c,v,h); rull.push([c,k==="a"?(N?sR:0):(N?0:sL)]); return [v,h]; }); leaf.append(s); ST.push(s); SK.push(f); f.forEach(([v])=>s.append(v.parentElement)); }
   lag.append(leaf); rull.forEach(([c,t])=>{ if(t) c.scrollTop=t; });
@@ -3061,9 +3064,9 @@ function beginTurn(dir,key,opts={}){
     const q=N?p:1-p; bladVinkler(q,n,N?fart:-fart,V); const [x,z]=leggStrimler(ST,V,w);
     for(let i=0;i<n;i++){ const a0=i?(V[i-1]+V[i])/2:V[0], a1=i<n-1?(V[i]+V[i+1])/2:V[i]; const A_=SK[i][0], B_=SK[i][1]; A_[0].style.opacity=mork(a0,0).toFixed(3); A_[1].style.opacity=mork(a1,0).toFixed(3); B_[0].style.opacity=mork(a1,1).toFixed(3); B_[1].style.opacity=mork(a0,1).toFixed(3); }
     const hoy=Math.min(1,z/W), sx=x+z*.42; ui.style.transform=`scaleX(${Math.max(.02,Math.min(1.25,sx/W)).toFixed(3)})`; ui.style.opacity=(sx>0?(1-.45*hoy)*Math.min(1,hoy*7):0).toFixed(3);
-    ci.style.transform=`scaleX(${Math.max(.02,Math.min(1.1,(-x+z*.10)/W)).toFixed(3)})`; ci.style.opacity=(x<0?(1-.5*hoy)*Math.min(1,hoy*7):0).toFixed(3); };
+    ci.style.transform=`scaleX(${Math.max(.02,Math.min(1.1,(-x+z*.10)/W)).toFixed(3)})`; ci.style.opacity=(x<0?(1-.5*hoy)*Math.min(1,hoy*7):0).toFixed(3); if(voks) settStabel(mix(fra,til,p),1); };
   set(0); fart=0;
-  const end=commit=>{ [under,cover,cast,leaf].forEach(x=>x.remove()); if(commit){ history.replaceState(null,"","#"+S.day); } else applyPos(prevPos,{nohash:true}); };
+  const end=commit=>{ [under,cover,cast,leaf].forEach(x=>x.remove()); if(voks) settStabel(til); if(commit){ history.replaceState(null,"","#"+S.day); } else applyPos(prevPos,{nohash:true}); };
   return {set,end,W,dir};
 }
 /* ---------- bokkroppen: to halvdeler med sidestabel, perm og kanter ---------- */
@@ -3071,7 +3074,10 @@ const KORS='<svg viewBox="0 0 40 56" aria-hidden="true"><path d="M16 2h8v14h14v8
 const halvBok=(s,side)=>{ const h=document.createElement("div"); h.className="hb "+s; h.innerHTML=`<div class="hb-out">${s==="L"?`<span>${KORS}<b>Hytteboka</b><i>Sjømannskirken<br>San Francisco</i></span>`:`<span>${KORS}</span>`}</div><div class="hb-in"></div><div class="hb-e s"></div><div class="hb-e f"></div><div class="hb-fore"></div><div class="hb-head"></div><div class="hb-foot"></div>`; if(side){ const p=document.createElement("div"); p.className="hb-pg"; p.append(side); h.append(p); } return h; };
 $("#bkBody").append(Object.assign(document.createElement("div"),{className:"bk-sh"}),halvBok("L"),halvBok("R"));
 /* stabelen til venstre vokser jo lenger ut i boka man er */
-function stabler(){ const sp=spreadDays(), f=sp.P.length>1?clamp01(sp.ri/(sp.P.length-1)):1, w=$("#bookWrap").style; w.setProperty("--fl",(7+f*9).toFixed(1)+"deg"); w.setProperty("--fr",(16-f*9).toFixed(1)+"deg"); w.setProperty("--kl",Math.sin((7+f*9)/57.3).toFixed(3)); w.setProperty("--kr",Math.sin((16-f*9)/57.3).toFixed(3)); }
+const STABEL={f:1};
+function stabler(){ const sp=spreadDays(); settStabel(sp.P.length>1?clamp01(sp.ri/(sp.P.length-1)):1); }
+/* mens et ark vendes, settes målene bare på bokkroppen, så nettleseren slipper å regne ut alle strimlene på nytt i hvert bilde */
+function settStabel(f,underveis){ const body=$("#bkBody").style, w=underveis?body:$("#bookWrap").style; if(!underveis){ STABEL.f=f; ["--fl","--fr","--kl","--kr"].forEach(k=>body.removeProperty(k)); } w.setProperty("--fl",(7+f*9).toFixed(2)+"deg"); w.setProperty("--fr",(16-f*9).toFixed(2)+"deg"); w.setProperty("--kl",Math.sin((7+f*9)/57.3).toFixed(3)); w.setProperty("--kr",Math.sin((16-f*9)/57.3).toFixed(3)); }
 /* farten til et ark som vendes for hånd: slipper med en gang, går raskest rett før det står rett opp, og daler ned på luftputa under seg */
 const bladFart=(()=>{ const N=120,T=[0]; for(let i=0;i<N;i++){ const u=(i+.5)/N; T.push(T[i]+Math.pow(u,.8)*Math.pow(1-u,1.45)); } return u=>{ const x=clamp01(u)*N, i=Math.min(N-1,x|0); return (T[i]+(T[i+1]-T[i])*(x-i))/T[N]; }; })();
 const legges=u=>1-Math.pow(1-u,2.5);
@@ -3156,8 +3162,8 @@ document.fonts&&document.fonts.addEventListener("loadingdone",()=>{ if(bookOpen)
 /* Åpningen (Elias): boka flyr inn nedenfra, lukket med sidekanten mot deg, åpner seg på midten til begge sider,
    og blir liggende nøyaktig der den virkelige boka ligger. Lukking er det samme baklengs. */
 const APNE={raf:0,k:0};
-function byggApning(){ const g=$("#gb"), w=$("#bookWrap"), r=w.getBoundingClientRect(), cs=getComputedStyle(w); g.style.cssText=`left:${r.left}px;top:${r.top}px;width:${w.offsetWidth}px;height:${w.offsetHeight}px;perspective:${cs.perspective};perspective-origin:${cs.perspectiveOrigin}`; ["--T","--B","--C","--fl","--fr","--kl","--kr"].forEach(k=>g.style.setProperty(k,cs.getPropertyValue(k)));
-  const cam=document.createElement("div"); cam.className="cam"; const L=halvBok("L",tsnap(LEFT)), Rr=halvBok("R",tsnap(RIGHT)), W=w.offsetWidth/2, n=innerWidth<900?6:8, sw=W/n, LF=[]; cam.append(L,Rr);
+function byggApning(){ const g=$("#gb"), w=$("#bookWrap"), r=w.getBoundingClientRect(), cs=getComputedStyle(w); g.style.cssText=`left:${r.left}px;top:${r.top}px;width:${maal(w)[0]}px;height:${maal(w)[1]}px;perspective:${cs.perspective};perspective-origin:${cs.perspectiveOrigin}`; ["--T","--B","--C","--fl","--fr","--kl","--kr"].forEach(k=>g.style.setProperty(k,cs.getPropertyValue(k)));
+  const cam=document.createElement("div"); cam.className="cam"; const L=halvBok("L",tsnap(LEFT)), Rr=halvBok("R",tsnap(RIGHT)), W=maal(w)[0]/2, n=innerWidth<900?6:8, sw=W/n, LF=[]; cam.append(L,Rr);
   for(let k=0;k<(innerWidth<900?6:8);k++){ const lf=document.createElement("div"); lf.className="lf"; const S=[],U=[]; for(let i=0;i<n;i++){ const q=document.createElement("s"); q.style.width=(sw+.7)+"px"; const v=document.createElement("u"), h=document.createElement("u"); v.className="v"; h.className="h"; q.append(v,h); lf.append(q); S.push(q); U.push([v,h]); } cam.append(lf); LF.push({lf,S,U,ve:k%2===0,nr:k>>1,V:new Float32Array(n)}); }
   g.replaceChildren(cam); return {cam,L,R:Rr,LF,W,H:w.offsetHeight,sw,n,tilt:parseFloat(cs.getPropertyValue("--tilt"))}; }
 function stillApning(o,k){ const {cam,W,H}=o, mob=innerWidth<900, inn=1-Math.pow(1-clamp01(k/.30),3), ap=glatt(.27,.74,k), hjem=glatt(.36,.97,k), vugg=Math.sin(k*9)*(1-hjem);
